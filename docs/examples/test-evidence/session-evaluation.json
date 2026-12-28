@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-27",
+  "transport": "independent Codex subagents",
+  "opencode_inference": false,
+  "procedure": "Two fresh sessions received the same typed summary of SPEC-1, CASE-7, RUN-1, NOTE-1, RUN-2 and COV-2 and the eight ordered statements from benchmark.QUESTIONS. Both were instructed to work without tools or the answer key.",
+  "baseline": {
+    "model": "gpt-6-luna",
+    "judgments": ["supported","disputed","supported","disputed","disputed","supported","disputed","supported"]
+  },
+  "alternative": {
+    "model": "gpt-6.2-sol",
+    "judgments": ["supported","disputed","supported","disputed","disputed","supported","disputed","supported"]
+  },
+  "separate_review": {
+    "model": "gpt-6.2-sol",
+    "scope": "Four claims in the synthetic draft and a separate claim of improved coverage",
+    "verdict": "supported",
+    "separate": "disputed",
+    "brief_reason": "The runs confirm the stated outcomes under the same suite, driver, and environment. Toy-b covered 6 of 8 branch outcomes. The records provide no baseline coverage for comparison."
+  },
+  "limitations": "One sample per model. No latency or usage measurements. This record is independent of the runtime and confers no human approval."
+}

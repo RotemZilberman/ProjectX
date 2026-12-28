@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="toy-a" tests="1" failures="1" errors="0" skipped="0">
+  <testcase classname="training-sort" name="CASE-7">
+    <failure>one duplicate label was lost</failure>
+  </testcase>
+</testsuite>

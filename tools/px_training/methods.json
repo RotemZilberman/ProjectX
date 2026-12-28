@@ -1,0 +1,91 @@
+[
+  {
+    "id": "METHOD-COMPARE@1",
+    "method": "compare-runs",
+    "revision": 1,
+    "recorded_at": "2026-12-25T00:00:00Z",
+    "text": "Check the case, suite, harness and environment before comparing recorded outcomes across builds.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#42-give-the-model-reusable-instructions"]
+  },
+  {
+    "id": "METHOD-COMPARE@2",
+    "method": "compare-runs",
+    "revision": 2,
+    "recorded_at": "2026-12-27T09:30:00Z",
+    "supersedes": "METHOD-COMPARE@1",
+    "text": "Verify that case, contract, suite, harness and environment match. Compare the recorded outcomes and name both builds. A change review and independent replay can help establish why the result differs.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#7-a-complete-worked-example"]
+  },
+  {
+    "id": "METHOD-COVERAGE@1",
+    "method": "compare-coverage",
+    "revision": 1,
+    "recorded_at": "2026-12-25T00:00:00Z",
+    "text": "State the coverage unit, numerator, denominator and instrumenter. A coverage delta requires comparable measurements for both runs, including the measured population.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#42-give-the-model-reusable-instructions"]
+  },
+  {
+    "id": "METHOD-HISTORY@1",
+    "method": "interpret-history",
+    "revision": 1,
+    "recorded_at": "2026-12-25T00:00:00Z",
+    "text": "Check when each cited record became available. Preserve corrections alongside the earlier record and follow review claims to their primary evidence. Mark unresolved questions explicitly.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#62-rules-for-stale-or-conflicting-evidence"]
+  },
+  {
+    "id": "METHOD-REGRESSION@1",
+    "method": "regression-examples",
+    "revision": 1,
+    "recorded_at": "2026-12-27T09:45:00Z",
+    "text": "Keep a stable case ID, contract revision, input and expected result. Compare the actual result with that expectation. Each pass establishes the observed result for the case and build that ran.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#2-which-methods-the-agent-should-understand"]
+  },
+  {
+    "id": "METHOD-PROPERTY@1",
+    "method": "check-properties",
+    "revision": 1,
+    "recorded_at": "2026-12-27T09:45:00Z",
+    "text": "For the toy sorter, check ascending order and preservation of label counts on the examples generated. An empty output can satisfy ascending order while failing preservation of label counts.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#2-which-methods-the-agent-should-understand"]
+  },
+  {
+    "id": "METHOD-STATE@1",
+    "method": "check-state-sequences",
+    "revision": 1,
+    "recorded_at": "2026-12-27T09:45:00Z",
+    "text": "Record the initial state, permitted actions and expected states for a synthetic sequence. For a toy list with undo, an add followed by undo should restore the earlier state. Review the state model when observed states diverge.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#2-which-methods-the-agent-should-understand"]
+  },
+  {
+    "id": "METHOD-DIFFERENTIAL@1",
+    "method": "compare-implementations",
+    "revision": 1,
+    "recorded_at": "2026-12-27T09:45:00Z",
+    "text": "Apply the same toy inputs and contract to two implementations. Record any normalization used before comparing the outputs. Use the contract or another reviewed oracle to decide which output is correct when implementations disagree.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#2-which-methods-the-agent-should-understand"]
+  },
+  {
+    "id": "METHOD-METAMORPHIC@1",
+    "method": "check-input-relations",
+    "revision": 1,
+    "recorded_at": "2026-12-27T09:45:00Z",
+    "text": "Record the chosen relation and its assumptions before comparing paired outputs. Sorting an already sorted list should leave it unchanged. Verify label counts as well because a routine that always returns an empty list can appear idempotent.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#2-which-methods-the-agent-should-understand"]
+  },
+  {
+    "id": "METHOD-COMBINATORIAL@1",
+    "method": "check-parameter-combinations",
+    "revision": 1,
+    "recorded_at": "2026-12-27T09:45:00Z",
+    "text": "List the toy input categories, constraints and combinations covered by the test cases. Record the interaction strength. Coverage of every pair leaves some combinations of three or more categories untested.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#2-which-methods-the-agent-should-understand"]
+  },
+  {
+    "id": "METHOD-MUTATION@1",
+    "method": "check-toy-test-sensitivity",
+    "revision": 1,
+    "recorded_at": "2026-12-27T09:45:00Z",
+    "text": "Check that a toy test detects a deliberate change such as discarding duplicate labels. Record which cases detected the change. Check equivalence and execution coverage before interpreting a surviving change.",
+    "source_links": ["docs/TEST-METHODS-AND-AGENT-MEMORY.md#2-which-methods-the-agent-should-understand"]
+  }
+]

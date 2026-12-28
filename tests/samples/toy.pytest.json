@@ -1,0 +1,204 @@
+{
+ "created": 1798497700.129878,
+ "duration": 0.10499787330627441,
+ "exitcode": 1,
+ "root": "/lab",
+ "summary": {
+  "passed": 1,
+  "skipped": 1,
+  "xfailed": 1,
+  "xpassed": 1,
+  "error": 1,
+  "total": 5,
+  "collected": 5
+ },
+ "collectors": [
+  {
+   "nodeid": "",
+   "outcome": "passed",
+   "result": [
+    {
+     "nodeid": "test_toy.py",
+     "type": "Module"
+    }
+   ]
+  },
+  {
+   "nodeid": "test_toy.py",
+   "outcome": "passed",
+   "result": [
+    {
+     "nodeid": "test_toy.py::test_ok",
+     "type": "Function",
+     "lineno": 4
+    },
+    {
+     "nodeid": "test_toy.py::test_skip",
+     "type": "Function",
+     "lineno": 5
+    },
+    {
+     "nodeid": "test_toy.py::test_xfail",
+     "type": "Function",
+     "lineno": 7
+    },
+    {
+     "nodeid": "test_toy.py::test_xpass",
+     "type": "Function",
+     "lineno": 9
+    },
+    {
+     "nodeid": "test_toy.py::test_teardown",
+     "type": "Function",
+     "lineno": 15
+    }
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "nodeid": "test_toy.py::test_ok",
+   "lineno": 4,
+   "outcome": "passed",
+   "keywords": [
+    "test_ok",
+    "test_toy.py",
+    "s",
+    ""
+   ],
+   "setup": {
+    "duration": 0.0006310830067377537,
+    "outcome": "passed"
+   },
+   "call": {
+    "duration": 0.00044075000914745033,
+    "outcome": "passed"
+   },
+   "teardown": {
+    "duration": 0.00038387501263059676,
+    "outcome": "passed"
+   }
+  },
+  {
+   "nodeid": "test_toy.py::test_skip",
+   "lineno": 5,
+   "outcome": "skipped",
+   "keywords": [
+    "test_skip",
+    "skip",
+    "pytestmark",
+    "test_toy.py",
+    "s",
+    ""
+   ],
+   "setup": {
+    "duration": 0.00043583399383351207,
+    "outcome": "skipped",
+    "longrepr": "('/lab/test_toy.py', 6, 'Skipped: unconditional skip')"
+   },
+   "teardown": {
+    "duration": 0.0003515839925967157,
+    "outcome": "passed"
+   }
+  },
+  {
+   "nodeid": "test_toy.py::test_xfail",
+   "lineno": 7,
+   "outcome": "xfailed",
+   "keywords": [
+    "test_xfail",
+    "xfail",
+    "pytestmark",
+    "test_toy.py",
+    "s",
+    ""
+   ],
+   "setup": {
+    "duration": 0.00030625000363215804,
+    "outcome": "passed"
+   },
+   "call": {
+    "duration": 0.000883165979757905,
+    "outcome": "skipped",
+    "crash": {
+     "path": "/lab/test_toy.py",
+     "lineno": 9,
+     "message": "assert 0"
+    },
+    "traceback": [
+     {
+      "path": "test_toy.py",
+      "lineno": 9,
+      "message": "AssertionError"
+     }
+    ],
+    "longrepr": "@pytest.mark.xfail\n>   def test_xfail(): assert 0\n                      ^^^^^^^^\nE   assert 0\n\ntest_toy.py:9: AssertionError"
+   },
+   "teardown": {
+    "duration": 0.0006714579940307885,
+    "outcome": "passed"
+   }
+  },
+  {
+   "nodeid": "test_toy.py::test_xpass",
+   "lineno": 9,
+   "outcome": "xpassed",
+   "keywords": [
+    "test_xpass",
+    "xfail",
+    "pytestmark",
+    "test_toy.py",
+    "s",
+    ""
+   ],
+   "setup": {
+    "duration": 0.0005483750137500465,
+    "outcome": "passed"
+   },
+   "call": {
+    "duration": 0.00019112500012852252,
+    "outcome": "passed"
+   },
+   "teardown": {
+    "duration": 0.00044095798511989415,
+    "outcome": "passed"
+   }
+  },
+  {
+   "nodeid": "test_toy.py::test_teardown",
+   "lineno": 15,
+   "outcome": "error",
+   "keywords": [
+    "test_teardown",
+    "test_toy.py",
+    "s",
+    ""
+   ],
+   "setup": {
+    "duration": 0.0014447499997913837,
+    "outcome": "passed"
+   },
+   "call": {
+    "duration": 0.00036949999048374593,
+    "outcome": "passed"
+   },
+   "teardown": {
+    "duration": 0.0003497079887893051,
+    "outcome": "failed",
+    "crash": {
+     "path": "/lab/test_toy.py",
+     "lineno": 15,
+     "message": "RuntimeError"
+    },
+    "traceback": [
+     {
+      "path": "test_toy.py",
+      "lineno": 15,
+      "message": "RuntimeError"
+     }
+    ],
+    "longrepr": "@pytest.fixture\n    def bad():\n        yield 1\n>       raise RuntimeError\nE       RuntimeError\n\ntest_toy.py:15: RuntimeError"
+   }
+  }
+ ]
+}

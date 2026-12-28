@@ -1,0 +1,7 @@
+{
+  "build": "toy-b",
+  "tests": [
+    {"nodeid": "CASE-7", "outcome": "passed"},
+    {"nodeid": "GRID-0-0", "outcome": "passed"}
+  ]
+}

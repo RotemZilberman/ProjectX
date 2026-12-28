@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProjectX internal training decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run", "bundle", "reviewer", "disposition", "decided_at"],
+  "properties": {
+    "run": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "bundle": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reviewer": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{1,40}$"},
+    "disposition": {"enum": ["accept", "reject"]},
+    "decided_at": {"type": "string", "format": "date-time"}
+  }
+}

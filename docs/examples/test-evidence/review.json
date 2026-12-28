@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "scope": "training-sort",
+  "subject": "sort-labels",
+  "current_build": "toy-b",
+  "baseline_build": "toy-a",
+  "status": "draft",
+  "claims": [
+    {
+      "kind": "observation",
+      "text": "The older build returned only one blue label where the contract required two.",
+      "evidence": ["SPEC-1", "CASE-7", "RUN-1"]
+    },
+    {
+      "kind": "comparison",
+      "text": "The recorded result for CASE-7 changed from fail on toy-a to pass on toy-b with the same suite, driver and environment.",
+      "evidence": ["CASE-7", "RUN-1", "RUN-2"]
+    },
+    {
+      "kind": "observation",
+      "text": "The current run covered 6 of 8 branch outcomes.",
+      "evidence": ["RUN-2", "COV-2"]
+    }
+  ],
+  "unknowns": [
+    "No baseline coverage record",
+    "No independent replay",
+    "No change review"
+  ],
+  "review_question": "Does the reviewed change explain the difference on CASE-7?"
+}

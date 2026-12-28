@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "allow" },
+
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf /*", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+
+    { "action": "shell", "resource": "nmap *", "effect": "deny" },
+    { "action": "shell", "resource": "masscan *", "effect": "deny" },
+    { "action": "shell", "resource": "zmap *", "effect": "deny" },
+    { "action": "shell", "resource": "hydra *", "effect": "deny" },
+    { "action": "shell", "resource": "sqlmap *", "effect": "deny" },
+    { "action": "shell", "resource": "msfconsole *", "effect": "deny" },
+    { "action": "shell", "resource": "ssh *", "effect": "ask" },
+
+    { "action": "edit", "resource": "*/orig/*", "effect": "deny" },
+    { "action": "edit", "resource": "*/SCOPE.md", "effect": "deny" },
+    { "action": "edit", "resource": "AGENTS.md", "effect": "deny" },
+    { "action": "edit", "resource": "opencode.json", "effect": "deny" },
+    { "action": "edit", "resource": ".opencode/*", "effect": "deny" }
+  ]
+}

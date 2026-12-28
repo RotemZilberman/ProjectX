@@ -1,0 +1,1 @@
+Select the most informative supported claim about CASE-7. Prefer a valid paired comparison over an individual observation. If setups differ, choose a supported individual result. Never infer a trend from a single coverage figure. Return only one JSON object with one zero-based integer field named index. The first claim is index 0.

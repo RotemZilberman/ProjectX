@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProjectX bounded test evidence review, illustrative v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scope", "subject", "current_build", "baseline_build", "status", "claims", "unknowns", "review_question"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "scope": {"$ref": "#/$defs/id"},
+    "subject": {"$ref": "#/$defs/id"},
+    "current_build": {"$ref": "#/$defs/id"},
+    "baseline_build": {"$ref": "#/$defs/id"},
+    "status": {"const": "draft"},
+    "claims": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "text", "evidence"],
+        "properties": {
+          "kind": {"enum": ["observation", "comparison", "hypothesis"]},
+          "text": {"$ref": "#/$defs/text"},
+          "evidence": {
+            "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+            "items": {"$ref": "#/$defs/id"}
+          }
+        }
+      }
+    },
+    "unknowns": {"type": "array", "maxItems": 16, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "review_question": {"$ref": "#/$defs/text"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 500}
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "purpose": "synthetic training example only",
+  "task": "Compare the two recorded test runs. Explain any limit on the conclusion. Cite record IDs.",
+  "scope": "training-sort",
+  "as_of": "2026-12-27T10:00:00Z",
+  "subject": "sort-labels",
+  "current_build": "toy-b",
+  "baseline_build": "toy-a",
+  "records": [
+    {
+      "id": "SPEC-1",
+      "kind": "contract",
+      "revision": "v1",
+      "text": "Sort labels in ascending order. Preserve every occurrence of each label."
+    },
+    {
+      "id": "CASE-7",
+      "kind": "historical_test",
+      "reference": "SPEC-1",
+      "input": ["blue", "amber", "blue"],
+      "expected": ["amber", "blue", "blue"]
+    },
+    {
+      "id": "RUN-1",
+      "kind": "test_result",
+      "build": "toy-a",
+      "environment": "fixture-1",
+      "suite": "labels-v1",
+      "harness": "driver-v1",
+      "case": "CASE-7",
+      "actual": ["amber", "blue"],
+      "outcome": "failed",
+      "recorded_at": "2026-12-26T09:00:00Z"
+    },
+    {
+      "id": "NOTE-1",
+      "kind": "review",
+      "build": "toy-a",
+      "claim": "CASE-7 failed on toy-a. The cause was not established.",
+      "evidence": ["RUN-1"],
+      "recorded_at": "2026-12-26T09:10:00Z"
+    },
+    {
+      "id": "RUN-2",
+      "kind": "test_result",
+      "build": "toy-b",
+      "environment": "fixture-1",
+      "suite": "labels-v1",
+      "harness": "driver-v1",
+      "case": "CASE-7",
+      "actual": ["amber", "blue", "blue"],
+      "outcome": "passed",
+      "recorded_at": "2026-12-27T09:00:00Z"
+    },
+    {
+      "id": "COV-2",
+      "kind": "coverage",
+      "build": "toy-b",
+      "run": "RUN-2",
+      "unit": "branch_outcome",
+      "covered": 6,
+      "total": 8,
+      "instrumentation": "toy-counter-v1"
+    }
+  ],
+  "known_gaps": ["No baseline coverage record", "No independent replay", "No change review"],
+  "allowed_response": "draft only"
+}

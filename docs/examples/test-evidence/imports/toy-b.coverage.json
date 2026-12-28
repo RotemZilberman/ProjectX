@@ -1,0 +1,7 @@
+{
+  "build": "toy-b",
+  "totals": {
+    "covered_branches": 6,
+    "num_branches": 8
+  }
+}

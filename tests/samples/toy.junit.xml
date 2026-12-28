@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="2" tests="6" time="0.108" timestamp="2026-12-29T00:41:40.024862+02:00" hostname="lab"><testcase classname="test_toy" name="test_ok" time="0.001" /><testcase classname="test_toy" name="test_skip" time="0.001"><skipped type="pytest.skip" message="unconditional skip">test_toy.py:6: unconditional skip</skipped></testcase><testcase classname="test_toy" name="test_xfail" time="0.002"><skipped type="pytest.xfail" message="" /></testcase><testcase classname="test_toy" name="test_xpass" time="0.001" /><testcase classname="test_toy" name="test_teardown" time="0.002"><error message="failed on teardown with &quot;RuntimeError&quot;">@pytest.fixture
+    def bad():
+        yield 1
+&gt;       raise RuntimeError
+E       RuntimeError
+
+test_toy.py:15: RuntimeError</error></testcase></testsuite></testsuites>
