@@ -1,5 +1,7 @@
 # ProjectX — Multi-Agent Defensive Audit Orchestration: Design Document
 
+> **Changed on 2026-12-29.** Success is now R5: the effect shown end to end. Where this document says that proof stops at R4, [What counts as success](AUDITING.md#what-counts-as-success) applies.
+
 Drafted 2026-12-27. Status: **design, nothing implemented yet.** Author role: lead security architect (frontier model).
 Labels follow `project-plan.md`: **[Verified]** = checked this session against the repo, the installed tool or a linked source; **[Rec]** = design recommendation; **[Open]** = must be tested or decided before relying on it.
 

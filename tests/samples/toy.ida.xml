@@ -1,0 +1,238 @@
+<?xml version="1.0" standalone="yes"?>
+<?program_dtd version="1"?>
+
+<PROGRAM NAME="toy" EXE_PATH="toy" EXE_FORMAT="Mach-O file (EXECUTE). ARM64" INPUT_MD5="removed">
+    <INFO_SOURCE TOOL="IDA-Pro 9.4 XML plugin v5.0.2 (Python) SDK 940" USER="removed" FILE="removed" TIMESTAMP="2026-12-29 01:02" />
+    <PROCESSOR NAME="ARM" ENDIAN="little" ADDRESS_MODEL="64-bit" />
+    <COMPILER NAME="GNU C++" />
+    <DATATYPES>
+        <STRUCTURE NAME="mach_header_64" SIZE="0x20">
+            <MEMBER OFFSET="0x0" NAME="magic" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cputype" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="cpusubtype" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0xC" NAME="filetype" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x10" NAME="ncmds" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x14" NAME="sizeofcmds" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x18" NAME="flags" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x1C" NAME="reserved" DATATYPE="dword" SIZE="0x4" />
+        </STRUCTURE>
+        <STRUCTURE NAME="segment_command_64" SIZE="0x48">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="segname" DATATYPE="byte[16]" SIZE="0x10" />
+            <MEMBER OFFSET="0x18" NAME="vmaddr" DATATYPE="qword" SIZE="0x8" />
+            <MEMBER OFFSET="0x20" NAME="vmsize" DATATYPE="qword" SIZE="0x8" />
+            <MEMBER OFFSET="0x28" NAME="fileoff" DATATYPE="qword" SIZE="0x8" />
+            <MEMBER OFFSET="0x30" NAME="filesize" DATATYPE="qword" SIZE="0x8" />
+            <MEMBER OFFSET="0x38" NAME="maxprot" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x3C" NAME="initprot" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x40" NAME="nsects" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x44" NAME="flags" DATATYPE="dword" SIZE="0x4" />
+        </STRUCTURE>
+        <STRUCTURE NAME="section_64" SIZE="0x50">
+            <MEMBER OFFSET="0x0" NAME="sectname" DATATYPE="byte[16]" SIZE="0x10" />
+            <MEMBER OFFSET="0x10" NAME="segname" DATATYPE="byte[16]" SIZE="0x10" />
+            <MEMBER OFFSET="0x20" NAME="addr" DATATYPE="qword" SIZE="0x8" />
+            <MEMBER OFFSET="0x28" NAME="size" DATATYPE="qword" SIZE="0x8" />
+            <MEMBER OFFSET="0x30" NAME="offset" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x34" NAME="align" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x38" NAME="reloff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x3C" NAME="nreloc" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x40" NAME="flags" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x44" NAME="reserved1" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x48" NAME="reserved2" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4C" NAME="reserved3" DATATYPE="dword" SIZE="0x4" />
+        </STRUCTURE>
+        <STRUCTURE NAME="linkedit_data_command" SIZE="0x10">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="dataoff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0xC" NAME="datasize" DATATYPE="dword" SIZE="0x4" />
+        </STRUCTURE>
+        <STRUCTURE NAME="symtab_command" SIZE="0x18">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="symoff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0xC" NAME="nsyms" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x10" NAME="stroff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x14" NAME="strsize" DATATYPE="dword" SIZE="0x4" />
+        </STRUCTURE>
+        <STRUCTURE NAME="dysymtab_command" SIZE="0x50">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="ilocalsym" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0xC" NAME="nlocalsym" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x10" NAME="iextdefsym" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x14" NAME="nextdefsym" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x18" NAME="iundefsym" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x1C" NAME="nundefsym" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x20" NAME="tocoff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x24" NAME="ntoc" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x28" NAME="modtaboff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x2C" NAME="nmodtab" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x30" NAME="extrefsymoff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x34" NAME="nextrefsyms" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x38" NAME="indirectsymoff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x3C" NAME="nindirectsyms" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x40" NAME="extreloff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x44" NAME="nextrel" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x48" NAME="locreloff" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4C" NAME="nlocrel" DATATYPE="dword" SIZE="0x4" />
+        </STRUCTURE>
+        <STRUCTURE NAME="dylinker_command" SIZE="0xC">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="name" DATATYPE="structure" SIZE="0x4" />
+        </STRUCTURE>
+        <UNION NAME="lc_str" SIZE="0x4">
+            <MEMBER OFFSET="0x0" NAME="offset" DATATYPE="dword" SIZE="0x4" />
+        </UNION>
+        <STRUCTURE NAME="uuid_command" SIZE="0x18">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="uuid" DATATYPE="byte[16]" SIZE="0x10" />
+        </STRUCTURE>
+        <STRUCTURE NAME="build_version_command" SIZE="0x18">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="platform" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0xC" NAME="minos" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x10" NAME="sdk" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x14" NAME="ntools" DATATYPE="dword" SIZE="0x4" />
+        </STRUCTURE>
+        <STRUCTURE NAME="source_version_command" SIZE="0x10">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="version" DATATYPE="qword" SIZE="0x8" />
+        </STRUCTURE>
+        <STRUCTURE NAME="entry_point_command" SIZE="0x18">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="entryoff" DATATYPE="qword" SIZE="0x8" />
+            <MEMBER OFFSET="0x10" NAME="stacksize" DATATYPE="qword" SIZE="0x8" />
+        </STRUCTURE>
+        <STRUCTURE NAME="dylib_command" SIZE="0x18">
+            <MEMBER OFFSET="0x0" NAME="cmd" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="cmdsize" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="dylib" DATATYPE="dylib" SIZE="0x10" />
+        </STRUCTURE>
+        <STRUCTURE NAME="dylib" SIZE="0x10">
+            <MEMBER OFFSET="0x0" NAME="name" DATATYPE="structure" SIZE="0x4" />
+            <MEMBER OFFSET="0x4" NAME="timestamp" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0x8" NAME="current_version" DATATYPE="dword" SIZE="0x4" />
+            <MEMBER OFFSET="0xC" NAME="compatibility_version" DATATYPE="dword" SIZE="0x4" />
+        </STRUCTURE>
+    </DATATYPES>
+    <MEMORY_MAP>
+        <MEMORY_SECTION NAME="HEADER" START_ADDR="0x100000000" LENGTH="0x328" PERMISSIONS="rx">
+            <MEMORY_CONTENTS START_ADDR="0x100000000" FILE_NAME="toy.bytes" FILE_OFFSET="0x0" LENGTH="0x328" />
+        </MEMORY_SECTION>
+        <MEMORY_SECTION NAME="__text" START_ADDR="0x100000328" LENGTH="0x4C" PERMISSIONS="rx">
+            <MEMORY_CONTENTS START_ADDR="0x100000328" FILE_NAME="toy.bytes" FILE_OFFSET="0x328" LENGTH="0x4C" />
+        </MEMORY_SECTION>
+        <MEMORY_SECTION NAME="__unwind_info" START_ADDR="0x100000374" LENGTH="0x60" PERMISSIONS="rx" />
+    </MEMORY_MAP>
+    <REGISTER_VALUES>
+        <REGISTER_VALUE_RANGE REGISTER="T" VALUE="0x0" START_ADDRESS="0x100000000" LENGTH="0x328" />
+        <REGISTER_VALUE_RANGE REGISTER="T" VALUE="0x0" START_ADDRESS="0x100000328" LENGTH="0x4C" />
+        <REGISTER_VALUE_RANGE REGISTER="T" VALUE="0x0" START_ADDRESS="0x100000374" LENGTH="0x60" />
+        <REGISTER_VALUE_RANGE REGISTER="DS" VALUE="0x3" START_ADDRESS="0x100000000" LENGTH="0x328" />
+        <REGISTER_VALUE_RANGE REGISTER="DS" VALUE="0x1" START_ADDRESS="0x100000328" LENGTH="0x4C" />
+        <REGISTER_VALUE_RANGE REGISTER="DS" VALUE="0x2" START_ADDRESS="0x100000374" LENGTH="0x60" />
+    </REGISTER_VALUES>
+    <CODE>
+        <CODE_BLOCK START="0x100000328" END="0x100000373" />
+    </CODE>
+    <DATA>
+        <DEFINED_DATA ADDRESS="0x100000000" DATATYPE="dword" SIZE="0x4">
+            <TYPEINFO_CMT>__mh_execute_header</TYPEINFO_CMT>
+        </DEFINED_DATA>
+        <DEFINED_DATA ADDRESS="0x100000004" DATATYPE="dword" SIZE="0x4" />
+        <DEFINED_DATA ADDRESS="0x100000008" DATATYPE="dword" SIZE="0x4" />
+        <DEFINED_DATA ADDRESS="0x10000000C" DATATYPE="dword" SIZE="0x4" />
+        <DEFINED_DATA ADDRESS="0x100000010" DATATYPE="dword" SIZE="0x4" />
+        <DEFINED_DATA ADDRESS="0x100000014" DATATYPE="dword" SIZE="0x4" />
+        <DEFINED_DATA ADDRESS="0x100000018" DATATYPE="dword" SIZE="0x4" />
+        <DEFINED_DATA ADDRESS="0x10000001C" DATATYPE="dword" SIZE="0x4" />
+        <DEFINED_DATA ADDRESS="0x100000020" DATATYPE="segment_command_64" SIZE="0x48" />
+        <DEFINED_DATA ADDRESS="0x100000068" DATATYPE="segment_command_64" SIZE="0x48" />
+        <DEFINED_DATA ADDRESS="0x1000000B0" DATATYPE="section_64" SIZE="0x50" />
+        <DEFINED_DATA ADDRESS="0x100000100" DATATYPE="section_64" SIZE="0x50" />
+        <DEFINED_DATA ADDRESS="0x100000150" DATATYPE="segment_command_64" SIZE="0x48" />
+        <DEFINED_DATA ADDRESS="0x100000198" DATATYPE="linkedit_data_command" SIZE="0x10" />
+        <DEFINED_DATA ADDRESS="0x1000001A8" DATATYPE="linkedit_data_command" SIZE="0x10" />
+        <DEFINED_DATA ADDRESS="0x1000001B8" DATATYPE="symtab_command" SIZE="0x18" />
+        <DEFINED_DATA ADDRESS="0x1000001D0" DATATYPE="dysymtab_command" SIZE="0x50" />
+        <DEFINED_DATA ADDRESS="0x100000220" DATATYPE="dylinker_command" SIZE="0xC" />
+        <DEFINED_DATA ADDRESS="0x10000022C" DATATYPE="string" SIZE="0xE">
+            <TYPEINFO_CMT>aUsrLibDyld</TYPEINFO_CMT>
+        </DEFINED_DATA>
+        <DEFINED_DATA ADDRESS="0x100000240" DATATYPE="uuid_command" SIZE="0x18" />
+        <DEFINED_DATA ADDRESS="0x100000258" DATATYPE="build_version_command" SIZE="0x18" />
+        <DEFINED_DATA ADDRESS="0x100000278" DATATYPE="source_version_command" SIZE="0x10" />
+        <DEFINED_DATA ADDRESS="0x100000288" DATATYPE="entry_point_command" SIZE="0x18" />
+        <DEFINED_DATA ADDRESS="0x1000002A0" DATATYPE="dylib_command" SIZE="0x18" />
+        <DEFINED_DATA ADDRESS="0x1000002B8" DATATYPE="string" SIZE="0x1B">
+            <TYPEINFO_CMT>aUsrLibLibsyste</TYPEINFO_CMT>
+        </DEFINED_DATA>
+        <DEFINED_DATA ADDRESS="0x1000002D8" DATATYPE="linkedit_data_command" SIZE="0x10" />
+        <DEFINED_DATA ADDRESS="0x1000002E8" DATATYPE="linkedit_data_command" SIZE="0x10" />
+        <DEFINED_DATA ADDRESS="0x1000002F8" DATATYPE="linkedit_data_command" SIZE="0x10" />
+    </DATA>
+    <COMMENTS>
+        <COMMENT ADDRESS="0x100000000" TYPE="end-of-line">Magic number </COMMENT>
+        <COMMENT ADDRESS="0x100000004" TYPE="end-of-line">CPU type: ARM64 </COMMENT>
+        <COMMENT ADDRESS="0x100000008" TYPE="end-of-line">CPU subtype </COMMENT>
+        <COMMENT ADDRESS="0x10000000C" TYPE="end-of-line">File type: EXECUTE </COMMENT>
+        <COMMENT ADDRESS="0x100000010" TYPE="end-of-line">Number of load commands </COMMENT>
+        <COMMENT ADDRESS="0x100000014" TYPE="end-of-line">Size of load commands </COMMENT>
+        <COMMENT ADDRESS="0x100000018" TYPE="end-of-line">Flags </COMMENT>
+        <COMMENT ADDRESS="0x10000001C" TYPE="end-of-line">Reserved </COMMENT>
+        <COMMENT ADDRESS="0x10000022C" TYPE="end-of-line">library&apos;s path name </COMMENT>
+        <COMMENT ADDRESS="0x1000002B8" TYPE="end-of-line">library&apos;s path name </COMMENT>
+        <COMMENT ADDRESS="0x100000000" TYPE="pre">; Mach-o header  </COMMENT>
+        <COMMENT ADDRESS="0x100000020" TYPE="pre">; LC_SEGMENT_64 - 64-bit segment of this file to be mapped  </COMMENT>
+        <COMMENT ADDRESS="0x100000068" TYPE="pre">; LC_SEGMENT_64 - 64-bit segment of this file to be mapped  </COMMENT>
+        <COMMENT ADDRESS="0x1000000B0" TYPE="pre">; Sections  </COMMENT>
+        <COMMENT ADDRESS="0x100000150" TYPE="pre">; LC_SEGMENT_64 - 64-bit segment of this file to be mapped  </COMMENT>
+        <COMMENT ADDRESS="0x100000198" TYPE="pre">; LC_DYLD_CHAINED_FIXUPS  </COMMENT>
+        <COMMENT ADDRESS="0x1000001A8" TYPE="pre">; LC_DYLD_EXPORTS_TRIE - encoded information about exports  </COMMENT>
+        <COMMENT ADDRESS="0x1000001B8" TYPE="pre">; LC_SYMTAB - link-edit stab symbol table info  </COMMENT>
+        <COMMENT ADDRESS="0x1000001D0" TYPE="pre">; LC_DYSYMTAB - dynamic link-edit symbol table info  </COMMENT>
+        <COMMENT ADDRESS="0x100000220" TYPE="pre">; LC_LOAD_DYLINKER - load a dynamic linker  </COMMENT>
+        <COMMENT ADDRESS="0x100000240" TYPE="pre">; LC_UUID - the uuid  </COMMENT>
+        <COMMENT ADDRESS="0x100000258" TYPE="pre">; LC_BUILD_VERSION - build for platform min OS version  </COMMENT>
+        <COMMENT ADDRESS="0x100000278" TYPE="pre">; LC_SOURCE_VERSION - source version used to build binary  </COMMENT>
+        <COMMENT ADDRESS="0x100000288" TYPE="pre">; LC_MAIN - replacement for LC_UNIXTHREAD  </COMMENT>
+        <COMMENT ADDRESS="0x1000002A0" TYPE="pre">; LC_LOAD_DYLIB - load a dynamically linked shared library  </COMMENT>
+        <COMMENT ADDRESS="0x1000002D8" TYPE="pre">; LC_FUNCTION_STARTS - compressed table of function start addresses  </COMMENT>
+        <COMMENT ADDRESS="0x1000002E8" TYPE="pre">; LC_DATA_IN_CODE - table of non-instructions in __text  </COMMENT>
+        <COMMENT ADDRESS="0x1000002F8" TYPE="pre">; LC_CODE_SIGNATURE - local of code signature  </COMMENT>
+    </COMMENTS>
+    <PROGRAM_ENTRY_POINTS>
+        <PROGRAM_ENTRY_POINT ADDRESS="0x100000000" />
+        <PROGRAM_ENTRY_POINT ADDRESS="0x100000328" />
+        <PROGRAM_ENTRY_POINT ADDRESS="0x100000348" />
+    </PROGRAM_ENTRY_POINTS>
+    <SYMBOL_TABLE>
+        <SYMBOL ADDRESS="0x100000000" NAME="__mh_execute_header" />
+        <SYMBOL ADDRESS="0x10000022C" NAME="aUsrLibDyld" />
+        <SYMBOL ADDRESS="0x1000002B8" NAME="aUsrLibLibsyste" />
+        <SYMBOL ADDRESS="0x100000328" NAME="_add" />
+        <SYMBOL ADDRESS="0x100000348" NAME="_main" />
+    </SYMBOL_TABLE>
+    <FUNCTIONS>
+        <FUNCTION ENTRY_POINT="0x100000328" NAME="_add">
+            <ADDRESS_RANGE START="0x100000328" END="0x100000347" />
+            <TYPEINFO_CMT>_add</TYPEINFO_CMT>
+            <STACK_FRAME LOCAL_VAR_SIZE="0x10" REGISTER_SAVE_SIZE="0x0" RETURN_ADDR_SIZE="0x0" BYTES_PURGED="0x0" />
+        </FUNCTION>
+        <FUNCTION ENTRY_POINT="0x100000348" NAME="_main">
+            <ADDRESS_RANGE START="0x100000348" END="0x100000373" />
+            <TYPEINFO_CMT>_main</TYPEINFO_CMT>
+            <STACK_FRAME LOCAL_VAR_SIZE="0x10" REGISTER_SAVE_SIZE="0x10" RETURN_ADDR_SIZE="0x0" BYTES_PURGED="0x0" />
+        </FUNCTION>
+    </FUNCTIONS>
+    <MARKUP>
+    </MARKUP>
+</PROGRAM>

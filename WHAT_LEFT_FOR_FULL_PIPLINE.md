@@ -1,6 +1,6 @@
 # ProjectX remaining work
 
-Reviewed 2026-12-29. See the [operator guide](README.md) for the current commands.
+Reviewed 2026-12-29. The [second register](WHAT_LEFT_FOR_FULL_PIPLINE2.md) has the current status. See the [operator guide](README.md) for the current commands.
 
 **The stages now run as one pipeline.** `tools/px-run.sh pipeline <target> "<product>"` checks the scope, runs recon, loops emulation and reviews the resulting evidence. The join was tested with a stub in place of the agents. It has not yet been run with real agents on a real target.
 
@@ -10,8 +10,6 @@ Reviewed 2026-12-29. See the [operator guide](README.md) for the current command
 |---|---|---|
 | Free-model inference | Tried again on 2026-12-29. OpenCode reported that the free usage limit was reached. | Run `tools/px-run.sh validate` when quota is available. The `inference` block in the saved validation file lists each call's model, tokens and zero cost, plus the negative control. |
 | First full run | Not done | Run `pipeline` on an authorized target and read the report. |
-| IDA XML export | Unverified. The installed IDA 9.4 has no XML exporter plugin. | Install the plugin, export a toy program and add the sample to `tests/samples/`. |
-| Git baseline | No commits yet. A copy of the files Git would track passed the test suite. | A person reviews the files and makes the first commit. |
 | Reviewer keys | Implemented, with no reviewers enrolled | Add public keys to `reviewers.allowed_signers` if decisions need authentication. |
 
 ## Closed
@@ -19,7 +17,7 @@ Reviewed 2026-12-29. See the [operator guide](README.md) for the current command
 | Gap | What was added | Evidence |
 |---|---|---|
 | Separate agent stages | The `pipeline` command. The time box now stops the agent process as well as its shell. | [Runner tests](tests/test_runner.py) |
-| Provenance | [Build, tool version and date](tools/px_training/provenance.py) bound to each export's hash. Different builds are not compared. | [Samples](tests/samples) from pytest 9.0.2, pytest-json-report 1.5.0, coverage.py 7.18.1 and an IDA 9.4 listing |
+| Provenance | [Build, tool version and date](tools/px_training/provenance.py) bound to each export's hash. Different builds are not compared. | [Samples](tests/samples) from pytest 9.0.2, pytest-json-report 1.5.0, coverage.py 7.18.1, and an IDA 9.4 listing and XML export |
 | Documentation review | [Checks](tools/px_training/documents.py) for partial templates, missing or changed sources, uncited status claims and contradictions | [Record tests](tests/test_records.py) |
 | Project history | [Search and reviewed corrections](tools/px_training/history.py) bound to one project and scope | Tests with a changed scope and a second project |
 | Reviewer identity | Optional [SSH signatures](tools/px_training/identity.py) on decisions | Tests with wrong, missing and unenrolled keys and an altered decision |
@@ -29,7 +27,7 @@ Reviewed 2026-12-29. See the [operator guide](README.md) for the current command
 
 | Area | Boundary |
 |---|---|
-| Vulnerability discovery and PoCs | Automated discovery and exploit generation against real firmware are outside this workflow. No report, model vote or approval establishes exploitability. |
+| Proof limit | The [audit stage](docs/AUDITING.md) shows that a violation happens on our lab copy and stops there. It writes no exploit that takes control of a device. |
 | Meaning of evidence | The review checks structure, citations and hashes. It cannot tell whether a log supports a claim, or whether a permission or provenance statement is true. |
 | Running targets | Only the emulation agent starts a target, inside the lab. The evidence review never executes one. |
 | IDA Pro | Exports are read. ProjectX does not launch IDA or control its debugger. |

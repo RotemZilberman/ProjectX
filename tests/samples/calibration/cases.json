@@ -1,0 +1,69 @@
+{
+ "schema_version": 1,
+ "cases": [
+  {
+   "id": "c1f2806",
+   "pair": "copy",
+   "truth": "no_flaw",
+   "origin": "seeded",
+   "public_since": null,
+   "file": "src/calibration/c1f2806.c"
+  },
+  {
+   "id": "c318ce8",
+   "pair": "copy",
+   "truth": "flaw",
+   "origin": "seeded",
+   "public_since": null,
+   "file": "src/calibration/c318ce8.c"
+  },
+  {
+   "id": "c39c587",
+   "pair": "count",
+   "truth": "no_flaw",
+   "origin": "seeded",
+   "public_since": null,
+   "file": "src/calibration/c39c587.c"
+  },
+  {
+   "id": "c5c4939",
+   "pair": "format",
+   "truth": "no_flaw",
+   "origin": "seeded",
+   "public_since": null,
+   "file": "src/calibration/c5c4939.c"
+  },
+  {
+   "id": "c773b11",
+   "pair": "count",
+   "truth": "flaw",
+   "origin": "seeded",
+   "public_since": null,
+   "file": "src/calibration/c773b11.c"
+  },
+  {
+   "id": "c8adbd0",
+   "pair": "shell",
+   "truth": "flaw",
+   "origin": "seeded",
+   "public_since": null,
+   "file": "src/calibration/c8adbd0.c"
+  },
+  {
+   "id": "c8b61cd",
+   "pair": "format",
+   "truth": "flaw",
+   "origin": "seeded",
+   "public_since": null,
+   "file": "src/calibration/c8b61cd.c"
+  },
+  {
+   "id": "c9a9e6f",
+   "pair": "shell",
+   "truth": "no_flaw",
+   "origin": "seeded",
+   "public_since": null,
+   "file": "src/calibration/c9a9e6f.c"
+  }
+ ]
+}

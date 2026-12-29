@@ -1,0 +1,8 @@
+{"schema_version": 1, "network": "px-TARGET", "containers": ["px-TARGET"], "service": "px-TARGET",
+ "endpoints": {"web": {"container": "px-TARGET", "port": 80, "protocol": "http", "exposure": "remote"}},
+ "identities": {"anonymous": null},
+ "states": ["clean"], "patched_state": null,
+ "shipped_root": "work/rootfs", "container_root": "/", "service_files": ["usr/sbin/httpd"],
+ "baseline": [{"endpoint": "web", "identity": "anonymous", "path": "/"}],
+ "components": [{"name": "web server", "kind": "shipped", "container": "px-TARGET", "file": "usr/sbin/httpd", "why": "Handles the surface"}],
+ "known_gaps": []}

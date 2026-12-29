@@ -207,6 +207,8 @@ def execute(db, work, run, stop_after=None):
     config = json.loads(row["config"])
     if "project" in config:
         scope.require(store.ROOT, config["project"], config["scope_digest"])
+        if row["state"] not in ("draft", "needs_review"):
+            scope.active(scope.workspace(store.ROOT, config["project"]))
     if row["fingerprint"] != fingerprint(config):
         raise ValueError("ProjectX code or environment changed. Start a fresh run.")
     data = store.results(db, run)

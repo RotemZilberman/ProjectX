@@ -1,0 +1,55 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "reach",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "step",
+  "outcome",
+  "evidence"
+ ],
+ "properties": {
+  "step": {
+   "enum": [
+    "F0",
+    "F1",
+    "F2",
+    "F3",
+    "F4"
+   ]
+  },
+  "outcome": {
+   "enum": [
+    "live",
+    "unresolved",
+    "opt_in",
+    "no_known_path",
+    "not_started",
+    "not_shipped",
+    "loaded",
+    "exercised",
+    "not_exercised",
+    "lab_blocked"
+   ]
+  },
+  "evidence": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "retry_when": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "address": {
+   "type": "string",
+   "pattern": "^0x[0-9a-f]+$"
+  }
+ }
+}

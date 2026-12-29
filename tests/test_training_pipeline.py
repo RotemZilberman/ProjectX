@@ -43,6 +43,14 @@ def stream(response, tokens=30):
     ])
 
 
+class ProviderErrorTests(unittest.TestCase):
+    def test_finds_error_in_document_or_event_stream(self):
+        error = {"type": "error", "error": {"type": "provider.quota"}}
+        for text in (json.dumps(error, indent=1), json.dumps({"type": "step_start"}) + "\n" + json.dumps(error)):
+            self.assertEqual(models.error_kind(text), "provider.quota")
+        self.assertIsNone(models.error_kind("not json"))
+
+
 class SupervisorTests(unittest.TestCase):
     def setUp(self):
         stack = ExitStack()

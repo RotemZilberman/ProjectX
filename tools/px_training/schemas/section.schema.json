@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "section",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "heading",
+  "text",
+  "records"
+ ],
+ "properties": {
+  "heading": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120
+  },
+  "text": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 4000
+  },
+  "records": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 100,
+   "items": {
+    "type": "string",
+    "pattern": "^[A-Z]+-[0-9]+$"
+   }
+  }
+ }
+}

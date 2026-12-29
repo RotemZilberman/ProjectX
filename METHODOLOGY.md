@@ -5,7 +5,7 @@ For the implemented project evidence workflow, see the [ProjectX guide](README.m
 > **Core rule:** before looking for any vulnerability, make the target **run in our lab and be debuggable live**.
 > If we can't run it and attach a debugger to it, we can't verify anything. Everything else waits until then.
 
-All work is done by AI agents (opencode with any model), driven by skills and templates rather than fixed scripts.
+All work is done by AI agents (opencode with models from the free catalog), driven by skills and templates rather than fixed scripts.
 A human supplies the target name and the authorization. The agents do the research, the emulation work and the write-ups.
 
 ```
@@ -23,7 +23,8 @@ A human supplies the target name and the authorization. The agents do the resear
  │  • encryption? keys public?  │     └──────────────────────────────────────────────┘
  └──────────────────────────────┘                     │
                                                       ▼
-                                   (later stages: attack-surface mapping, fuzzing, triage, CVD)
+                       STAGE 3 — AUDIT + PROVE ─▶ PROOF PACKAGE ─▶ DISCLOSURE
+                       guide: docs/AUDITING.md         (a person decides and sends)
 ```
 
 ---
@@ -60,10 +61,10 @@ Is it source code / a normal Linux app?
 Firmware image?
  ├─ encrypted?  → px-firmware-decrypt (public, documented methods only; else BLOCKED_NEEDS_HUMAN)
  ├─ Linux-based (has kernel + rootfs)?
- │    1. Full-system automated:  FirmAE / EMBA system-emulation (or newer: see tool notes)
- │    2. If that fails → AI fix loop on the full system (NVRAM, devices, init, network)
- │    3. If the full system won't stabilise → single-service rehosting (Greenhouse-style):
- │       chroot + qemu-user (or a native container on matching arch) running ONLY the target daemon
+ │    1. Map the surface (px-map): every component that takes part, for example in SIP → SURFACE.json
+ │    2. Run exactly those components together from the shipped files (container, or chroot + qemu-user)
+ │    3. Add what they turn out to need. Mock missing hardware, cloud and unrelated services
+ │    4. Full system (FirmAE / EMBA / QEMU) only if a component depends on the kernel
  └─ RTOS / bare-metal → out of scope for now (note it in RECON.md; future: Fuzzware/HALucinator-style)
 ```
 
@@ -121,7 +122,7 @@ Typical failure classes the agent must recognise (details in `px-firmware-rehost
    `ATTEMPTS.md` before ending the iteration. Update the fidelity table and debugger recipe.
 
 **Stop conditions**
-- `RUNNING_VERIFIED`: the emulation **matches the real device** (fidelity gate): all boot-target services that don't need absent hardware run, every listener the device exposes is up (incl. HTTPS/HTTP-2 with the device's own first-boot certs), config backends answer, and gdb attaches with thread support and hits a breakpoint on a real request. "One page loads" is not enough.
+- `RUNNING_VERIFIED`: **every component of the surface runs together**. Handlers are the unchanged shipped files, support parts run or have a mock, a normal request passes through all handlers, and gdb hits a breakpoint in each on a real request. One answered page is not enough.
 - `BLOCKED_NEEDS_HUMAN`: no public decryption method found, the hardware is truly required, the scope is unclear, or the iteration budget is used up. ATTEMPTS.md then explains exactly what was tried.
 
 ### 2.3 DEBUG.md — live debugging is a required output, not an extra
@@ -140,6 +141,7 @@ Typical failure classes the agent must recognise (details in `px-firmware-rehost
 |---|---|
 | Project rules every agent obeys (scope gate, safety, layout) | `AGENTS.md` |
 | Stage 1 agent | `.opencode/agents/px-recon.md` |
+| Mapping agent | `.opencode/agents/px-map.md` |
 | Stage 2 agent | `.opencode/agents/px-emulate.md` |
 | Know-how loaded on demand | `.opencode/skills/px-*/SKILL.md` |
 | Output templates | `templates/*.md` |
@@ -147,6 +149,12 @@ Typical failure classes the agent must recognise (details in `px-firmware-rehost
 | Permissions (deny scanning, sudo, pushes, etc.) | `opencode.json` |
 
 Each iteration of the emulate loop is a fresh `opencode run` that reads `EMULATION.md` and `ATTEMPTS.md` first. State lives in files, not in the model's context, so runs can last hours across many iterations and any model can continue another model's work.
+
+## Stage 3 — Audit and prove
+
+Follow the [audit guide](docs/AUDITING.md). Cheap checks run first: is the code shipped, started and connected? Models see it only after that. A lead becomes `verified` only when our own runner shows its effect end to end on the shipped files (R5), with controls and repeats, and the debugger saw our input at the flawed line. See [what counts as success](docs/AUDITING.md#what-counts-as-success).
+
+A `campaign` runs all stages for days. Every lead is tried on the running emulator: an agent sets breakpoints, reads what the live process did, corrects its plan and tries again. See [unattended proofs](docs/AUDITING.md#unattended-proofs).
 
 ## 4. Safety boundaries (built into the agents)
 - Only targets with a valid `SCOPE.md`. Everything runs in the isolated lab: the emulated network has no route out.

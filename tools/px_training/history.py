@@ -1,5 +1,7 @@
 """Project history. Every query is bound to one project and its current scope digest."""
+from datetime import datetime, timezone
 import json
+import re
 
 from . import identity, scope, store
 
@@ -75,18 +77,43 @@ def decide(db, project, ident, disposition, reviewer, key=None):
     return _public(db.execute("SELECT * FROM project_corrections WHERE id=?", (ident,)).fetchone())
 
 
-def search(db, project, query="", limit=20):
+def _cutoff(value):
+    try:
+        moment = datetime.fromisoformat(re.sub(r"[zZ]$", "+00:00", value))
+    except ValueError as exc:
+        raise ValueError("Use an RFC 3339 cutoff") from exc
+    if moment.tzinfo is None:
+        raise ValueError("The cutoff needs a UTC offset")
+    return moment.astimezone(timezone.utc).isoformat(timespec="microseconds")
+
+
+def _at(row, cutoff):
+    """Show a correction as it stood at the cutoff."""
+    if row["decided_at"] and row["decided_at"] > cutoff:
+        return {**row, "disposition": None, "reviewer": None, "decided_at": None, "signature": None}
+    return row
+
+
+def search(db, project, query="", limit=20, as_of=None):
     """Return completed runs in which every query word appears. Newest first."""
+    cutoff = _cutoff(as_of) if as_of else store.now()
     digest = scope.require(store.ROOT, project)
     words = query.casefold().split()
-    known = corrections(db, project, digest, accepted=False)
+    known = [_public(_at(dict(row), cutoff)) for row in db.execute(
+        "SELECT * FROM project_corrections WHERE project=? AND scope_digest=? AND proposed_at<=? ORDER BY id",
+        (project, digest, cutoff))]
     found = []
     for run in reversed(runs(db, project, digest)):
+        finished = db.execute("SELECT min(time) FROM journal WHERE run=? AND role='supervisor' "
+                              "AND event IN ('draft','needs_review')", (run,)).fetchone()[0]
+        if finished > cutoff:
+            continue
         data = store.results(db, run)
-        row = {"run": run, "started": store.get_run(db, run)["started"], "task": data["intake"]["task"],
+        row = {"run": run, "finished": finished, "task": data["intake"]["task"],
                "state": data["review"]["state"], "issues": data["review"]["issues"],
                "inputs": sorted(data["intake"]["inputs"]),
                "declared_status": data["documents"]["EMULATION.md"].get("reported_status", "unknown"),
+               "attempts": data["documents"]["ATTEMPTS.md"].get("attempt_ids", []),
                "corrections": [c for c in known if c["run"] == run]}
         text = json.dumps(row, ensure_ascii=False).casefold()
         if all(word in text for word in words):

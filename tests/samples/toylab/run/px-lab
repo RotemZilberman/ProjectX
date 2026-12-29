@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Lab adapter of the toy device. ProjectX calls it with one verb. See docs/LAB-ADAPTER.md.
+set -euo pipefail
+name=px-toylab image=projectx-toolbox:1 work=$(cd .. && pwd)/work
+case $1 in
+  reset)
+    "$0" down
+    docker network create --internal "$name" >/dev/null
+    root=$work/rootfs; if [[ $2 == fixed ]]; then root=$work/rootfs-fixed; fi
+    # The debugger needs SYS_PTRACE. It gives no access outside this container.
+    docker create --name "$name" --network "$name" --cap-drop ALL --cap-add SYS_PTRACE --security-opt no-new-privileges --user 0:0 \
+      --entrypoint /usr/bin/toyd "$image" >/dev/null
+    docker cp -q "$root/usr/bin/toyd" "$name:/usr/bin/toyd"
+    docker cp -q "$root/usr/bin/toytool" "$name:/usr/bin/toytool"
+    docker start "$name" >/dev/null
+    docker exec "$name" mkdir -p /srv/www ;;
+  ready)
+    for _ in $(seq 50); do if docker logs "$name" 2>&1 | grep -q 'toy ready'; then exit 0; fi; sleep 0.1; done
+    exit 1 ;;
+  ident) echo '{"pids": [1]}' ;;
+  maps) echo '== pid 1'; docker exec "$name" cat /proc/1/maps ;;
+  probe)
+    docker cp -q "$3" "$name:/probe.gdb"
+    exec docker exec "$name" sh -c 'echo $$ > /probe.pid; exec gdb-multiarch -q -nx -batch -p "$1" -x /probe.gdb' sh "$2" ;;
+  unprobe) # Interrupting gdb ends its script. It then detaches and exits.
+    docker exec "$name" sh -c 'p=$(cat /probe.pid); kill -INT "$p" 2>/dev/null; for i in $(seq 100); do kill -0 "$p" 2>/dev/null || exit 0; sleep 0.1; done; exit 1' ;;
+  logs) docker logs "$name" 2>&1 ;;
+  canary) docker exec "$name" sh -c 'printf %s "$1" > /srv/canary' sh "$2" ;;
+  down)
+    docker rm -f "$name" >/dev/null 2>&1 || true
+    # A stopped container can hold its network for a moment.
+    for _ in $(seq 50); do
+      docker network inspect "$name" >/dev/null 2>&1 || exit 0
+      docker network rm "$name" >/dev/null 2>&1 && exit 0
+      # Docker can keep the endpoint of a container that is already gone.
+      for left in $(docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' "$name" 2>/dev/null); do
+        docker network disconnect -f "$name" "$left" >/dev/null 2>&1 || true
+      done
+      sleep 0.2
+    done
+    exit 1 ;;
+  *) echo "Unknown verb" >&2; exit 2 ;;
+esac

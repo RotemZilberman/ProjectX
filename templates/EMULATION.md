@@ -16,14 +16,10 @@ targets/<t>/run/run.sh
 | # | Fix | Why (evidence) | Deviation from real device? |
 |---|---|---|---|
 
-## Fidelity table (vs the real device; derived from the firmware)
-| Area | Item | Device evidence (file:line) | Lab state | Reason if missing |
+## Fidelity table (components of the surface)
+| Component (file) | Kind | Talks to | Lab state | Difference from the device |
 |---|---|---|---|---|
-| Service | | | running / not | |
-| Listener | | | up / down | |
-| Provisioning | | | done / not | |
-| Config backend | | | ok / errors (n) | |
-| Debug | gdb + threads + cores | | | |
+| | shipped / on-demand / mock | | running / not | |
 
 ## Verification
 <!-- Cite a saved record for every item, for example work/logs/<file>.log:<line>. RUNNING_VERIFIED needs all of them. -->

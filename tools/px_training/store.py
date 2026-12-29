@@ -96,6 +96,11 @@ def database(work):
             """)
             evidence.init(db)
             history.init(db)
+            from . import audit, disclosure, lab, stages
+            stages.init(db)
+            audit.init(db)
+            disclosure.init(db)
+            lab.init(db)
             memory.init(db)
             db.commit()
             yield db

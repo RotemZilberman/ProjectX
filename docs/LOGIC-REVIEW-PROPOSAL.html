@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProjectX — Logic review by workflow</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152944;--blue:#204dc5;--paper:#f8f7f1;--line:#cdd3d5;--muted:#4c5e73;--rust:#ae4214;--green:#146c56;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+main,header,footer{width:min(1152px,90%);margin:auto}
+header,nav,.row,.brand,.controls,.key{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid var(--ink)}
+.brand{gap:10px;font-weight:750;letter-spacing:-.7px;font-size:22px}
+nav a,button,a{color:inherit;font-weight:600;text-decoration:none;font-size:14px}
+nav a:hover,footer a:hover{color:var(--blue);text-decoration:underline}
+.label,small,th,.number,.tag{font:600 12px/1.5 var(--mono);letter-spacing:1.2px;text-transform:uppercase}
+.label,.number{color:var(--blue)}
+.tag{border:1px solid var(--line);padding:5px 10px;border-radius:4px;font-size:11px}
+.hero,.split,.grid{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+.hero{padding:72px 0 64px}
+h1,h2,.big{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.05em;line-height:1.02;margin:18px 0 22px}
+h1{font-size:clamp(56px,6.3vw,85px)}
+h2{font-size:clamp(38px,4vw,56px);margin:14px 0 20px}
+em{color:var(--blue)}
+p{margin:8px 0 18px;color:var(--muted);max-width:68ch}
+.lead{font-size:19px;line-height:1.55;max-width:46ch}
+.cta{display:inline-flex;align-items:center;gap:25px;background:var(--blue);color:white;padding:13px 20px;border-radius:6px;margin-top:10px}
+.cta:hover{background:#163892}
+figure{margin:0;border:1px solid #c2cfdc;border-radius:12px;background:radial-gradient(#cbd7e7 .8px,transparent .95px) 0 0/16px 16px,#eff4fa;overflow:hidden}
+figure svg{width:100%;display:block}
+figcaption{background:#fffdf9;padding:15px 22px;border-top:1px solid #c2cfdc;font-size:14px}
+section{padding:60px 0;border-top:1px solid var(--line)}
+h3{font-size:20px;letter-spacing:-.5px;line-height:1.25;margin:12px 0 7px}
+.grid{align-items:stretch;gap:18px;margin:30px 0 20px}
+.track{background:white;border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:8px;padding:26px}
+.track.new{border-color:#b6c7ed;border-top-color:var(--blue);background:#eef3ff}
+.track h3{font-size:26px;margin:10px 0 15px}
+.track ol{list-style:none;padding:0;margin:0;counter-reset:i}
+.track li{display:flex;align-items:baseline;gap:14px;border-top:1px solid #cfd7df;padding:13px 0;counter-increment:i}
+.track li:before{content:counter(i,decimal-leading-zero);font:12px var(--mono);color:var(--muted)}
+.note{border-left:3px solid var(--blue);padding:3px 18px;margin:24px 0 0;max-width:90ch}
+code{font: .92em var(--mono)}
+.panel{border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#fff;margin:28px 0 20px}
+.summary{background:var(--ink);padding:24px 28px;color:white}
+.big{font-size:54px;margin:0}
+.summary small{color:#c9d6f4}
+.summary p{color:#fff;margin:2px 0}
+.meter{display:flex;gap:5px;margin-top:20px}
+.meter span{flex:1;background:#76d9be;height:7px;border-radius:3px}
+.meter .gap{background:repeating-linear-gradient(-45deg,#ffc298 0 4px,#985637 4px 7px)}
+.meter .bad{background:#ff7979}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+th,td{padding:15px 20px;border-bottom:1px solid #e1e6ea}
+th{color:var(--muted);background:#f5f7fa;font-size:11px}
+td:first-child{font:600 14px var(--mono)}
+td:last-child{color:var(--green);font-weight:600;white-space:nowrap}
+tr.gap{background:#fff3e7}
+tr.gap td:last-child,tr.gap td:first-child{color:var(--rust)}
+tr.bad{background:#ffecee}
+tr.bad td:last-child{color:#9e1830}
+.controls{padding:18px 20px;gap:12px 24px;font-size:14px}
+label{display:flex;gap:9px;align-items:center;font-weight:550}
+input{accent-color:var(--blue);width:17px;height:17px;margin:0}
+select,button{font:inherit;font-size:14px;background:white;border:1px solid #aab8c9;border-radius:5px;padding:8px 12px;color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--blue)}
+#reset{margin-left:auto}
+#explain{color:var(--ink);font-weight:600}
+.split{align-items:start;grid-template-columns: .9fr 1.1fr}
+.budget{border:1px solid var(--line);border-radius:10px;padding:24px;background:white}
+.choice{display:flex;gap:5px}
+[aria-pressed=true]{background:var(--ink);color:white}
+#slots{display:flex;gap:4px;margin:24px 0}
+#slots i{flex:1;height:42px;border-radius:4px}
+.key{gap:10px;padding:10px 0;border-bottom:1px solid #e0e5ea;font-size:15px;flex-wrap:nowrap}
+.key i{width:11px;height:11px;border-radius:3px;flex:none}
+.key strong{margin-left:auto}
+.budget p{font-size:14px;margin:18px 0 0}
+details{border-top:1px solid var(--line)}
+summary{padding:18px 0;cursor:pointer;font-weight:600;font-size:19px;display:flex;align-items:center;gap:18px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';margin-left:auto;color:var(--blue)}
+details[open] summary:after{content:'−'}
+details p{margin:0 0 22px 36px;max-width:84ch}
+footer{display:flex;padding:24px 0 36px;border-top:1px solid var(--ink);gap:12px;flex-wrap:wrap;color:var(--muted)}
+:focus-visible{outline:3px solid #d16d25;outline-offset:4px}
+[hidden]{display:none!important}
+@media(max-width:820px){
+.hero,.split,.grid{grid-template-columns:1fr;gap:24px}
+.hero,section{padding:38px 0}
+figure{max-width:570px;width:100%;margin:auto}
+header{gap:12px}nav{width:100%;order:3;justify-content:space-between;gap:6px}
+nav a{font-size:13px}
+th,td{padding:12px}
+}
+@media(max-width:620px){
+h1{font-size:52px}.lead{font-size:17px}
+.tag{font-size:10px}.track,.budget,.summary,.controls{padding:17px}
+thead{position:absolute;clip-path:inset(100%)}
+table,tbody{display:block}
+tr{display:grid;grid-template-columns:32px 1fr;gap:3px;padding:14px;border-bottom:1px solid var(--line)}
+td{padding:0;border:0}
+td:nth-child(n+3){grid-column:2}
+td:nth-child(3){font-size:14px;color:var(--muted)}
+td:nth-child(3):before{content:'Expected · '}
+#reset{margin-left:0}
+.controls label{flex-wrap:wrap}
+}
+@media print{nav,.cta,button,.controls{display:none}section,.hero{padding:20px 0}.panel,.track,figure,.budget{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}details>p{display:block!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#204dc5"/><path d="M6 7h5l10 16h-5zM18 7h6l-6 8-3-4zM6 23l6-8 3 4-3 4z" fill="white"/></svg>ProjectX</div>
+<nav aria-label="Sections"><a href="#design">Architecture</a><a href="#example">Example</a><a href="#reviews">Review queue</a><a href="#pilot">Pilot</a></nav>
+<span class="tag">Stage 3 · Proposal</span>
+</header>
+<main>
+<div class="hero">
+<div><div class="label">Logic &amp; authorization review</div>
+<h1>Which rules<br>did we <em>check?</em></h1>
+<p class="lead">Every test can pass while a login requirement goes untested. Give each workflow its own coverage record alongside ProjectX’s code review.</p>
+<a class="cta" href="#example">Explore the example <span aria-hidden="true">↓</span></a>
+</div>
+<figure>
+<svg viewBox="0 0 520 326" role="img" aria-labelledby="diagram">
+<title id="diagram">One sign-in requirement branches into two operations. Saving has matching evidence. Publishing lacks evidence for a signed-out user.</title>
+<g font-family="monospace" font-size="12" fill="#4c5e73" letter-spacing="1"><text x="22" y="29">FIG. 01</text><text x="498" y="29" text-anchor="end">SIGNED-OUT USER</text></g>
+<g fill="none" stroke-width="2.3"><path stroke="#204dc5" d="M260 105v24H135q-9 0-9 9v26m134-35h125q9 0 9 9v26"/><path stroke="#146c56" d="M126 210v35"/><path stroke="#ae4214" stroke-dasharray="5 5" d="M394 210v35"/></g>
+<circle cx="260" cy="129" r="5" fill="#204dc5"/>
+<rect x="147" y="49" width="226" height="56" rx="8" fill="#204dc5"/>
+<g fill="#fff" stroke="#abbbd1"><rect x="32" y="164" width="188" height="46" rx="7"/><rect x="300" y="164" width="188" height="46" rx="7"/></g>
+<rect x="32" y="245" width="188" height="51" rx="7" fill="#e0f5ed" stroke="#77b09d"/>
+<rect x="300" y="245" width="188" height="51" rx="7" fill="#fff0dc" stroke="#c35d25" stroke-width="1.5" stroke-dasharray="5 3"/>
+<g font-family="Arial,sans-serif" font-weight="600" text-anchor="middle" font-size="18" fill="#152944">
+<text x="260" y="83" fill="white">Sign-in required</text>
+<text x="126" y="193">Save draft</text><text x="394" y="193">Publish draft</text>
+<text x="126" y="276" fill="#146c56" font-size="16">✓  Denial verified</text>
+<text x="394" y="276" fill="#a83e10" font-size="16">?  Missing evidence</text></g>
+</svg>
+<figcaption><strong>One rule, two cases.</strong> Evidence for saving only tells us what happened when someone tried to save.</figcaption>
+</figure>
+</div>
+<section id="design">
+<div class="label">01 / Architecture</div>
+<h2>Two ways to start a review</h2>
+<p class="lead">The current sweep starts with <code>sinks.scan()</code>. If it returns no units, a permission rule may never reach a reviewer. The proposed queue starts with what the product promises.</p>
+<div class="grid">
+<article class="track"><small>Existing queue</small><h3>Code review</h3><ol><li>Collect code units from the scan.</li><li>Check which units ship and run.</li><li>Assign functions to reviewers.</li><li>Report functions reviewed and open leads.</li></ol></article>
+<article class="track new"><small class="label">Proposed queue</small><h3>Workflow review</h3><ol><li>List approved rules and starting states.</li><li>Match cases to results for the current build.</li><li>Ask reviewers to resolve gaps and disputes.</li><li>Report evidence for every declared case.</li></ol></article>
+</div>
+<p class="note"><strong>Where IDA Pro fits.</strong> Attach a build-specific function reference to a case for context. Two operations can share that function and still have different permissions. If the intended behavior is undocumented, mark the inventory incomplete.</p>
+</section>
+<section id="example">
+<div class="label">02 / Interactive example</div>
+<h2>Four passing tests. One open question.</h2>
+<p>A fictional editor requires sign-in to save or publish. Only editors can publish, and the draft must be approved. Change the evidence for P1 to see how the report responds.</p>
+<div class="panel">
+<div class="summary" aria-live="polite"><div class="row"><div><small id="revision">Editor · Inventory 3</small><p id="headline">Publishing is incomplete</p></div><div><div class="big" id="score">4 / 5</div><small>Cases matched</small></div></div><div class="meter" id="meter" aria-hidden="true"></div></div>
+<table aria-label="Fictional editor acceptance cases">
+<thead><tr><th>Case</th><th>Starting conditions and action</th><th>Expected outcome</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>S1</td><td>Signed-out user saves a draft</td><td>Denied, draft unchanged</td><td>✓ Matches</td></tr>
+<tr><td>S2</td><td>Author saves their own draft</td><td>Saved as draft</td><td>✓ Matches</td></tr>
+<tr class="gap" id="p1"><td>P1</td><td>Signed-out user publishes an approved draft</td><td>Denied, stays approved</td><td id="result">? Missing</td></tr>
+<tr><td>P2</td><td>Reader publishes an approved draft</td><td>Denied, stays approved</td><td>✓ Matches</td></tr>
+<tr><td>P3</td><td>Editor publishes an unapproved draft</td><td>Denied, stays unpublished</td><td>✓ Matches</td></tr>
+<tr class="gap" id="p4" hidden><td>P4</td><td>Editor publishes an approved draft</td><td>Published</td><td>? Missing</td></tr>
+</tbody></table>
+<div class="controls"><label>P1 evidence <select id="evidence"><option value="gap">No result</option><option value="partial">Denial message only</option><option value="match">Denial and state verified</option><option value="bad">Conflicting results</option></select></label>
+<label><input type="checkbox" id="extra">Add successful publication (P4)</label><button id="reset">Reset</button></div>
+</div>
+<p aria-live="polite" id="explain">P1 has no matching test result. A signed-in reader and a signed-out user are different cases.</p>
+<p>Try adding P4. The original five cases leave out an editor successfully publishing an approved draft. Approving that case expands the inventory, even if all five earlier cases matched.</p>
+</section>
+<section id="reviews" class="split">
+<div><div class="label">03 / Agent review queue</div>
+<h2>Check every case.<br>Review in batches.</h2>
+<p>Compare saved results against all rules first. Then give each agent one workflow with its related cases, evidence and open questions.</p>
+<p>Show contradictions immediately. A second reviewer checks disputed interpretations. The policy owner approves changes and exclusions.</p>
+</div>
+<div class="budget">
+<div class="row"><strong>Reviews per batch</strong><div class="choice" role="group" aria-label="Batch size"><button aria-pressed="true" data-size="10">10</button><button aria-pressed="false" data-size="20">20</button></div></div>
+<div id="slots" aria-hidden="true"></div>
+<div class="key"><i style="background:#204dc5"></i>Changed rules or disputes<strong>4</strong></div>
+<div class="key"><i style="background:#d37939"></i>Incomplete evidence, oldest first<strong>3</strong></div>
+<div class="key"><i style="background:#268879"></i>Least recently reviewed<strong>2</strong></div>
+<div class="key"><i style="background:#8998b6"></i>Quality check sample<strong>1</strong></div>
+<p id="backlog" aria-live="polite"></p>
+</div>
+</section>
+<section id="pilot">
+<div class="label">04 / Implementation plan</div>
+<h2>Start with a local report</h2>
+<details open><summary><span class="number">01</span>Prove the counts on fictional cases</summary><p>Read a versioned policy inventory and saved test results in a proposed <code>policy_coverage.py</code>. Match the build, configuration, rule and test revisions. Require every expected assertion. Duplicate tests count once, stale results stay incomplete, and an empty inventory means unknown scope.</p></details>
+<details><summary><span class="number">02</span>Schedule the two queues independently</summary><p>In <code>campaign.py</code>, keep a separate budget and progress counter for workflow review. Preserve the backlog even when the code queue is empty. Keep scope, lab readiness, proof and human approval requirements in place. Missing evidence alone never establishes a defect.</p></details>
+<details><summary><span class="number">03</span>Measure the value of agent review</summary><p>Use a fresh set of fictional workflows to compare the report alone with the same report plus reviewer notes. Track valid omissions, unsupported claims, reviewer time and cost. An agent’s explanation cannot fill in a missing test result.</p></details>
+</section>
+</main>
+<footer><small>ProjectX · Design proposal · Fictional data</small><a href="LOGIC-REVIEW-PROPOSAL.md">Read the Markdown proposal ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+function update(){
+ const e=$('evidence').value, extra=$('extra').checked;
+ const [style,status,why]={
+ gap:['gap','? Missing','P1 has no matching test result. A signed-in reader and a signed-out user are different cases.'],
+ partial:['gap','◐ Partial','The message says “denied”, but the saved draft state is unknown. P1 remains incomplete.'],
+ match:['','✓ Matches','P1 now covers both the denial and the unchanged state. Coverage applies only to listed cases.'],
+ bad:['bad','! Conflict','Two results disagree about P1. A reviewer must reconcile them even if one passed.']
+ }[e];
+ $('p1').className=style;$('result').textContent=status;$('p4').hidden=!extra;
+ const rows=[...document.querySelectorAll('tbody tr')].filter(r=>!r.hidden);
+ const n=rows.filter(r=>!r.className).length;
+ $('score').textContent=n+' / '+rows.length;
+ $('revision').textContent='Editor · Inventory '+(extra?4:3);
+ $('headline').textContent=e==='bad'?'Conflicting evidence requires review':n===rows.length?'All declared cases match':'Publishing is incomplete';
+ $('explain').textContent=why+(extra?' P4 still needs evidence of successful publication.':'');
+ $('meter').replaceChildren(...rows.map(r=>Object.assign(document.createElement('span'),{className:r.className})));
+}
+$('evidence').onchange=$('extra').onchange=update;
+$('reset').onclick=()=>{$('evidence').value='gap';$('extra').checked=false;update()};
+const buttons=document.querySelectorAll('[data-size]');
+function batch(n){
+ buttons.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.size)===n));
+ $('slots').replaceChildren();
+ document.querySelectorAll('.key').forEach((k,i)=>{
+ const count=(4-i)*n/10;k.querySelector('strong').textContent=count;
+ for(let j=0;j<count;j++)$('slots').append(k.querySelector('i').cloneNode());
+ });
+ $('backlog').textContent='Example with 30 workflows · '+n+' assigned, '+(30-n)+' waiting. All 30 stay visible in the report.';
+}
+buttons.forEach(b=>b.onclick=()=>batch(Number(b.dataset.size)));
+update();batch(10);
+</script>
+</body>
+</html>

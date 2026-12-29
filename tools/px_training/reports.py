@@ -5,7 +5,7 @@ import os
 import re
 import stat
 
-from . import importers
+from . import importers, runrecords, screen
 
 
 def read(path, limit=4 * 1024 * 1024):
@@ -126,7 +126,41 @@ def _ida_listing(raw):
     return {"lines": len(raw.splitlines())}
 
 
-READERS = {"junit.xml": _junit, "pytest.json": _pytest, "coverage.json": _coverage,
+def _sarif(raw):
+    obj = importers.json_object(raw)
+    runs = obj.get("runs")
+    if obj.get("version") != "2.1.0" or not isinstance(runs, list) or not runs:
+        raise ValueError("Expected SARIF 2.1.0 with runs")
+    counts = Counter(runs=len(runs), rules=0, results=0, fingerprinted=0, unsuccessful_runs=0)
+    try:
+        for run in runs:
+            rules = run["tool"]["driver"].get("rules", [])
+            defaults = [r.get("defaultConfiguration", {}).get("level", "warning") for r in rules]
+            counts["rules"] += len(rules)
+            # A failed or missing invocation record means that silence proves nothing.
+            invocations = run.get("invocations", [])
+            if not invocations or any(i.get("executionSuccessful") is not True for i in invocations):
+                counts["unsuccessful_runs"] += 1
+            for result in run["results"]:
+                index = result.get("ruleIndex", -1)
+                level = result.get("level") or (defaults[index] if 0 <= index < len(defaults) else "warning")
+                if level not in ("none", "note", "warning", "error"):
+                    raise ValueError("Unknown SARIF level")
+                counts["results"] += 1
+                counts["level_" + level] += 1
+                counts["fingerprinted"] += bool(result.get("fingerprints") or result.get("partialFingerprints"))
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError("Incomplete SARIF run") from exc
+    return dict(counts)
+
+
+def _record(raw):
+    record = runrecords.read(raw)
+    return {**{k: record[k] for k in ("planned_seconds", "actual_seconds") if record[k] is not None},
+            **record["outcomes"]}
+
+
+READERS = {"run.json": _record, "sarif.json": _sarif, "junit.xml": _junit, "pytest.json": _pytest, "coverage.json": _coverage,
            "ida.xml": _ida_xml, "ida.lst": _ida_listing}
 
 
@@ -153,5 +187,8 @@ def collect(folder):
                 "sha256": hashlib.sha256(raw).hexdigest()}
         if kind == "coverage.json" and (version := _coverage_version(raw)):
             item["embedded_version"] = version
+        if kind == "run.json":
+            item["record"] = runrecords.read(raw)
+        item["secrets"] = screen.raw("work/reports/" + path.name, raw)
         items.append(item)
     return sorted(items, key=lambda item: item["file"])

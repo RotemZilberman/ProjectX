@@ -28,7 +28,8 @@
 |---|---|
 
 ## Emulation recommendation
-- Strategy: container | FirmAE/EMBA full-system | manual QEMU | single-service
+- Surface, and the services, libraries and ports that belong to it:
+- Strategy: components in containers | full system (say why)
 - QEMU arch/machine:
 - Expected blockers:
 - First 3 actions for px-emulate:

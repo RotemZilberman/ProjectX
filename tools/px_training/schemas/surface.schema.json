@@ -1,0 +1,85 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "surface",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "kind",
+  "name",
+  "exposure",
+  "evidence"
+ ],
+ "properties": {
+  "kind": {
+   "enum": [
+    "network-listener",
+    "http-route",
+    "ipc",
+    "setuid-or-capability",
+    "remote-data-client",
+    "update-or-boot",
+    "local-input"
+   ]
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "exposure": {
+   "enum": [
+    "preauth-remote",
+    "adjacent",
+    "postauth-remote",
+    "local-ipc",
+    "physical",
+    "unknown"
+   ]
+  },
+  "authentication": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300
+  },
+  "handler": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300
+  },
+  "evidence": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 20,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "line",
+     "quote"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "quote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     }
+    }
+   }
+  }
+ }
+}

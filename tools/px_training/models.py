@@ -80,6 +80,18 @@ def prompt(role, pack, draft):
     return message
 
 
+def error_kind(output):
+    """Find the provider error in one JSON document or in an event stream."""
+    for text in (output, *reversed(output.splitlines())):
+        try:
+            error = json.loads(text).get("error")
+        except (ValueError, AttributeError):
+            continue
+        if isinstance(error, dict):
+            return error.get("type")
+    return None
+
+
 def _invoke(role, tag, message):
     binary = shutil.which("opencode")
     if not binary:
@@ -106,11 +118,7 @@ def _invoke(role, tag, message):
             stream.seek(0)
             output = stream.read().decode("utf-8")
             if status:
-                try:
-                    error = json.loads(output).get("error", {})
-                    error_type = error.get("type") if isinstance(error, dict) else None
-                except (ValueError, AttributeError):
-                    error_type = None
+                error_type = error_kind(output)
                 if error_type == "provider.quota":
                     raise ValueError("OpenCode reports that the free usage limit is reached.")
                 if error_type in ("provider.no-route", "provider.invalid-request"):

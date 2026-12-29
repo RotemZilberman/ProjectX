@@ -2,7 +2,7 @@
 import hashlib
 import re
 
-from . import reports, store
+from . import reports, screen, store
 
 NOTES = ("RECON", "EMULATION", "ATTEMPTS", "DEBUG")
 STATUS = re.compile(r"STATUS: (NOT_STARTED|IN_PROGRESS|RUNNING_UNVERIFIED|RUNNING_VERIFIED|BLOCKED_NEEDS_HUMAN)(?=:|\s|$)")
@@ -208,7 +208,10 @@ def review(target):
             own = _own_text(note, "\n".join(_entries(text)[-1:]), target.name)
         row["sources"] = _sources(target, own)
         row["web_links"] = len(set(_LINK.findall(own)))
+        row["findings"] += [f"{s['path']}:{s['line']} may contain a secret ({s['rule']}, SHA-256 {s['sha256'][:12]})."
+                            for s in screen.text(path.name, text)]
         if note == "ATTEMPTS":
+            row["attempt_ids"] = re.findall(r"^## (#[\w.-]{1,20})", _plain(text), re.M)
             row["entries"], gaps = _attempts(text)
         else:
             gaps = _gaps(note, text, target.name)

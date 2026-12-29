@@ -1,5 +1,5 @@
 """Local project evidence workflow. Task descriptions and reports are data only."""
-from . import documents, history, provenance, reports, scope, store
+from . import documents, history, originals, provenance, reports, runrecords, scope, screen, store
 from .scheduler import Job
 
 
@@ -7,7 +7,7 @@ NOTES = documents.NOTES
 STAGES = ("intake", "history", "documents", "exports", "lab", "review")
 STOPS = ("intake", "exports", "lab", "review")
 DOCUMENT_TYPES = {"research": "RECON", "emulation": "EMULATION", "attempts": "ATTEMPTS", "debug": "DEBUG"}
-REQUIREMENTS = (*DOCUMENT_TYPES, "ida", "tests", "coverage")
+REQUIREMENTS = (*DOCUMENT_TYPES, "originals", "ida", "tests", "coverage", "runs", "static")
 
 
 def initialize(name):
@@ -26,8 +26,11 @@ def initialize(name):
             "reports": str(target / "work/reports"), "next": f"Complete SCOPE.md, then tools/px-run.sh run {name}"}
 
 
-def configuration(name, task, lab, required=()):
+def configuration(name, task, lab, required=(), stages=()):
     digest = scope.require(store.ROOT, name)
+    scope.active(scope.workspace(store.ROOT, name))
+    if screen.text("task", task):
+        raise ValueError("The task looks like it contains a secret")
     if not task.strip() or len(task) > 300 or not task.isprintable():
         raise ValueError("Use a single line of 1–300 characters for the task")
     if lab not in ("off", "local", "free"):
@@ -35,7 +38,7 @@ def configuration(name, task, lab, required=()):
     if set(required) - set(REQUIREMENTS):
         raise ValueError("Unknown evidence requirement")
     return {"project": name, "scope_digest": digest, "task": task, "lab": lab,
-            "required": sorted(set(required))}
+            "required": sorted(set(required)), "stages": list(stages)}
 
 
 def _snapshot(config):
@@ -46,7 +49,7 @@ def _snapshot(config):
     exports = reports.collect(folder)
     entries, digest = provenance.load(folder)
     return {"documents": documents.review(target), "exports": provenance.attach(exports, entries),
-            "provenance_sha256": digest}
+            "provenance_sha256": digest, "originals": originals.review(target)}
 
 
 def _hashes(snapshot):
@@ -54,6 +57,7 @@ def _hashes(snapshot):
     for doc in snapshot["documents"].values():
         inputs.update({name: source.get("sha256") for name, source in doc.get("sources", {}).items()})
     inputs.update({"work/reports/" + row["file"]: row["sha256"] for row in snapshot["exports"]})
+    inputs.update(snapshot["originals"]["files"])
     if snapshot["provenance_sha256"]:
         inputs["work/reports/" + provenance.FILE] = snapshot["provenance_sha256"]
     return inputs
@@ -110,6 +114,7 @@ def _review_documents(data, required):
 
 
 def _review_exports(exports, required):
+    """Judge summaries and list the evidence categories they supply."""
     issues, notes, supplied, suites, builds = [], [], set(), {}, {}
     for item in exports:
         counts, origin = item["counts"], item["provenance"]
@@ -127,8 +132,19 @@ def _review_exports(exports, required):
             found = reports.comparable(counts)
             if suites.setdefault(stem, {}).setdefault(build, found) != found:
                 issues.append(f"Test summaries disagree for {stem}.")
+        elif item["format"] == "run.json":
+            category = "runs"
+            build = item["record"]["build"]
+        elif item["format"] == "sarif.json":
+            category = "static"
+            if counts["unsuccessful_runs"] or not counts["rules"]:
+                issues.append(f"{item['file']} does not show that its rules ran successfully.")
+            if counts["results"]:
+                notes.append(f"{item['file']} lists {counts['results']} unreviewed tool results. They are not confirmed defects.")
         else:
             category = "ida" if item["format"].startswith("ida.") else "coverage"
+        issues += [f"{s['path']}:{s['line']} may contain a secret ({s['rule']}, SHA-256 {s['sha256'][:12]})."
+                   for s in item["secrets"]]
         supplied.add(category)
         builds.setdefault(category, set()).add(build)
     for stem, found in suites.items():
@@ -141,17 +157,22 @@ def _review_exports(exports, required):
 
 
 def _review(data):
+    from . import stages
     required = data["intake"]["required"]
     document_issues, documented = _review_documents(data, required)
     export_issues, notes, exported = _review_exports(data["exports"], required)
-    supplied = documented | exported
-    issues = document_issues + export_issues
+    run_issues, run_notes, comparisons = runrecords.review([x for x in data["exports"] if "record" in x])
+    stage_issues, stage_notes = stages.findings(data["intake"]["stages"])
+    files = data["intake"]["originals"]
+    supplied = documented | exported | ({"originals"} if files["files"] and not files["findings"] else set())
+    issues = document_issues + files["findings"] + export_issues + run_issues + stage_issues
+    notes += run_notes + stage_notes
     if not data["exports"] and not any(row["state"] in ("partial", "complete") for row in data["documents"].values()):
         issues.insert(0, "Only blank or unedited records are available.")
     issues += [f"Missing required evidence for {name}." for name in required if name not in supplied]
     if data["lab"].get("state", "draft") != "draft":
         issues.append("The requested synthetic lab check needs review.")
-    return {"state": "needs_review" if issues else "draft", "issues": issues, "notes": notes,
+    return {"state": "needs_review" if issues else "draft", "issues": issues, "notes": notes, "comparisons": comparisons,
             "supplied": sorted(supplied)}
 
 
@@ -159,7 +180,8 @@ def jobs(db, run, config, data):
     snapshot = _snapshot(config)
     hashes = _hashes(snapshot)
     intake = {"project": config["project"], "scope_digest": config["scope_digest"],
-              "task": config["task"], "required": config["required"], "inputs": hashes}
+              "task": config["task"], "required": config["required"], "inputs": hashes,
+              "stages": config["stages"], "originals": snapshot["originals"]}
     if data.get("intake", intake) != intake:
         raise ValueError("Project records changed since checkpoint. Start a new run.")
 
@@ -189,6 +211,14 @@ def report(run, data):
              "", "## Review findings", ""]
     lines += ["- " + x for x in review["issues"]] or ["No blocking issues in the imported summaries."]
     lines += ["- Note — " + x for x in review["notes"]]
+    if intake["stages"]:
+        lines += ["", "## Agent stages", "", "| Stage | Pass | Outcome | Model | Tokens | Reported cost |", "|---|---|---|---|---|---|"]
+        for row in intake["stages"]:
+            cost = "—" if row["cost_usd"] is None else f"${row['cost_usd']:g}"
+            lines.append(f"| {row['stage']} | {row['iteration'] or '—'} | {row['outcome'].replace('_', ' ')} "
+                         f"| {row['model'] or '—'} | {row['tokens'] or '—'} | {cost} |")
+        lines += ["", f"Session `{intake['stages'][0]['session']}`. Program, revision and log hashes are in intake.json."]
+    lines += ["", "## Originals", "", f"{len(intake['originals']['files'])} files in orig were hashed."]
     lines += ["", "## Project records", "", "| Document | Record | Unfilled sections | Cited files | Declared status |",
               "|---|---|---|---|---|"]
     for name, doc in sorted(data["documents"].items()):
@@ -203,6 +233,11 @@ def report(run, data):
         lines.append(f"- `{row['file']}` · {counts} · {detail}")
     if not data["exports"]:
         lines.append("No tool reports supplied.")
+    for item in review["comparisons"]:
+        if item["comparable"]:
+            lines += ["", f"`{item['baseline']}` → `{item['current']}` · newly failing {len(item['newly_failing'])}"
+                      f" · newly passing {len(item['newly_passing'])} · unchanged {item['unchanged']}"
+                      f" · in one run only {item['unmatched_cases']}"]
     lines += ["", "## History", ""]
     if past["previous"]:
         lines.append(f"Previous run with the same scope `{past['previous']}`. Completed runs — {past['completed_runs']}.")

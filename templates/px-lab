@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Lab adapter. Copy it to run/px-lab, replace TARGET, and edit the three marked parts. See docs/LAB-ADAPTER.md.
+set -euo pipefail
+name=px-TARGET
+image=projectx-lab:TARGET                # 1. The lab image. Build it with: docker build -t projectx-lab:TARGET run
+command=(/usr/sbin/httpd -f)             # 2. How the service starts, in the foreground if possible
+process=httpd                            #    The name of its process, as in /proc/<pid>/comm
+answers='GET / HTTP/1.0'                 # 3. A request that only a ready service answers, and its port
+port=80
+
+in_lab() { docker exec "$name" "$@"; }
+pids() { docker top "$name" -eo pid,comm >/dev/null; in_lab sh -c 'for d in /proc/[0-9]*; do [ "$(cat "$d/comm" 2>/dev/null)" = "$1" ] && echo "${d#/proc/}"; done; true' sh "$process"; }
+
+case $1 in
+  reset) # $2 is the state. A clean state is a new container.
+    "$0" down
+    docker network create --internal "$name" >/dev/null
+    docker run -d --name "$name" --network "$name" --cap-add SYS_PTRACE --security-opt no-new-privileges "$image" "${command[@]}" >/dev/null ;;
+  ready)
+    for _ in $(seq 120); do
+      if docker run --rm --name "$name-ask" --network "$name" --cap-drop ALL projectx-toolbox:1 python3 -I -c '
+import socket, sys
+with socket.create_connection((sys.argv[1], int(sys.argv[2])), 3) as s:
+    s.sendall(sys.argv[3].encode() + b"\r\n\r\n")
+    sys.exit(0 if s.recv(16) else 1)' "$name" "$port" "$answers" 2>/dev/null; then exit 0; fi
+      sleep 1
+    done
+    docker logs "$name" 2>&1 | tail -5 >&2; exit 1 ;;
+  ident) echo "{\"pids\": [$(pids | paste -sd, -)]}" ;;
+  maps) for p in $(pids); do echo "== pid $p"; in_lab cat "/proc/$p/maps"; done ;;
+  probe) # The debugger runs beside the service, so the firmware needs no gdb of its own.
+    docker rm -f "$name-gdb" >/dev/null 2>&1 || true
+    docker create --name "$name-gdb" --network none --pid "container:$name" --user 0:0 --cap-add SYS_PTRACE projectx-toolbox:1 \
+      gdb-multiarch -q -nx -batch -iex "set sysroot /proc/$2/root" -p "$2" -x /probe.gdb >/dev/null
+    docker cp -q "$3" "$name-gdb:/probe.gdb"
+    exec docker start -a "$name-gdb" ;;
+  unprobe) # Interrupting gdb makes it detach and exit.
+    docker kill -s INT "$name-gdb" >/dev/null 2>&1 || true
+    docker wait "$name-gdb" >/dev/null 2>&1 || true ;;
+  logs) docker logs "$name" 2>&1 ;;
+  canary) in_lab sh -c 'printf %s "$1" > /canary' sh "$2" ;;
+  down)
+    docker rm -f "$name-ask" "$name-gdb" "$name" >/dev/null 2>&1 || true
+    for _ in $(seq 50); do
+      docker network inspect "$name" >/dev/null 2>&1 || exit 0
+      docker network rm "$name" >/dev/null 2>&1 && exit 0
+      sleep 0.2
+    done
+    exit 1 ;;
+  *) echo "Unknown verb" >&2; exit 2 ;;
+esac

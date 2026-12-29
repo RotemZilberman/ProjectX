@@ -15,6 +15,8 @@ description: How to make Linux-based device firmware run in an emulator for Proj
 Problems: unknown header means look for the vendor container format in prior research; UBI images need `ubireader`; LZMA variants need sasquatch for vendor-modified squashfs.
 
 ## 2. Strategy ladder
+Start at level C with all components of the surface (`SURFACE.json`) in one container. Go to a full system only if a component depends on the kernel, and say why.
+
 | Level | Tool | When | Watch out for |
 |---|---|---|---|
 | A | **FirmAE** (`./run.sh -r <brand> <img>`; `-d` = debug mode with shell/gdb) | Linux router/camera/NAS images | Unmaintained: may need Python/dep fixes; check `scratch/<id>/qemu.final.serial.log` |
@@ -22,7 +24,7 @@ Problems: unknown header means look for the vendor container format in prior res
 | B | Manual `qemu-system-{arm,mips,mipsel,aarch64}` + FirmAE/EMBA prebuilt kernel + extracted rootfs | Automated tools fail but the kernel is the issue, not userland | Kernel must be built for the QEMU machine (`virt`, `malta`), not the board |
 | C | **Single-service** (Greenhouse-style): `chroot` + `qemu-<arch>-static` (or native container if arch matches) running only the target daemon | Full system won't settle; the target is one daemon | You must recreate what init would have done for that daemon |
 
-Escalate when ~5 attempts at a level produce no new progress.
+Change the level when about 5 attempts produce no new progress.
 
 ## 3. Reading the failure (first error wins)
 | Where it stops | Look at | Common cause |

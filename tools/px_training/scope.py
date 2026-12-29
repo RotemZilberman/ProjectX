@@ -1,4 +1,5 @@
 """Fail closed on ProjectX's human authorization field, independent of other boxes."""
+from datetime import date
 import hashlib
 import os
 from pathlib import Path
@@ -7,6 +8,8 @@ import sys
 import tempfile
 
 BASIS = re.compile(r"^-\s+\*\*Basis for authorization(?: \(required\))?:\*\*\s*(.*)$", re.I)
+TARGET = re.compile(r"^-\s+\*\*Target:\*\*\s*(.*)$", re.I | re.M)
+EXPIRES = re.compile(r"^-\s+\*\*Expires:\*\*[ \t]*(.*)$", re.I | re.M)
 BLOCKED = "STATUS: BLOCKED_NEEDS_HUMAN: no scope"
 
 
@@ -49,6 +52,34 @@ def workspace(root, name):
     if path.resolve() != path:
         raise ValueError("Invalid target directory")
     return path
+
+
+def active(path):
+    """Refuse new work after the optional expiry date. Saved reports stay verifiable."""
+    for value in EXPIRES.findall((path / "SCOPE.md").read_text(encoding="utf-8")):
+        if re.fullmatch(r"(?:<[^>]*>|none|)\s*", value, re.I):
+            continue
+        try:
+            expiry = date.fromisoformat(value.strip())
+        except ValueError as exc:
+            raise ValueError("Write the SCOPE.md expiry as YYYY-MM-DD or none") from exc
+        if date.today() > expiry:
+            raise ValueError(f"The authorization in SCOPE.md expired on {expiry}")
+
+
+def product(path, name=None):
+    """Bind an agent run to the product that the scope names."""
+    fields = TARGET.findall((path / "SCOPE.md").read_text(encoding="utf-8"))
+    if len(fields) != 1 or not fields[0].strip() or re.search(r"<[^>]+>", fields[0]):
+        raise ValueError("Complete the Target line in SCOPE.md before running agents")
+    field = fields[0].strip()
+    if name is None:
+        return field
+    words = set(re.findall(r"[^\s,;()]+", field.casefold()))
+    missing = [word for word in re.findall(r"[^\s,;()]+", name.casefold()) if word not in words]
+    if missing or not name.strip():
+        raise ValueError("The product differs from the Target line in SCOPE.md. Use its wording or omit the product")
+    return name
 
 
 def require(root, name, expected=None):

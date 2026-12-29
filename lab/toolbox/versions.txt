@@ -1,0 +1,12 @@
+# architecture  SHA-256  URL        Checked 29 December 2026
+any 2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67 https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip
+arm64 527a8c8a970d5d5013d46ba20d50ef884e33650285c9b3ced64f225b87b7573d https://github.com/radareorg/radare2/releases/download/6.2.6/radare2_6.2.6_arm64.deb
+amd64 0dddf90e217e38a6a658881b9ec7e217198487c75b7f82a332b3cbd30834636f https://github.com/radareorg/radare2/releases/download/6.2.6/radare2_6.2.6_amd64.deb
+arm64 ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491 https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.aarch64.tar.xz
+amd64 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754 https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz
+arm64 18d395eb0f9829fcf5e448384de409ee24e4137aea1727be531d8eb96fdc41fd https://github.com/slimm609/checksec/releases/download/3.2.0/checksec_3.2.0_linux_arm64.tar.gz
+amd64 921afb5e348b9fbca99cc201bbe5f779199a61efb8f7c91b266c4b1a8eec8185 https://github.com/slimm609/checksec/releases/download/3.2.0/checksec_3.2.0_linux_amd64.tar.gz
+arm64 3d9c44f7ce58599d3bd81461dfec1db79d0df5590485376831b079896448b1e2 https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_arm64.tar.gz
+amd64 8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8 https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+arm64 aa47fcf12b17facbb55c7d620ce2eb819e2bc4a2fd3f1b5a67c416532cb5f145 https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_arm64.tar.gz
+amd64 eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz

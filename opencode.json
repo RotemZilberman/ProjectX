@@ -1,9 +1,12 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "radare2": { "type": "local", "command": ["bash", "tools/px-radare2-mcp.sh"] }
+  },
   "permissions": [
     { "action": "*", "resource": "*", "effect": "allow" },
 
-    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf /*", "effect": "deny" },
     { "action": "shell", "resource": "git push *", "effect": "deny" },
 
@@ -13,7 +16,7 @@
     { "action": "shell", "resource": "hydra *", "effect": "deny" },
     { "action": "shell", "resource": "sqlmap *", "effect": "deny" },
     { "action": "shell", "resource": "msfconsole *", "effect": "deny" },
-    { "action": "shell", "resource": "ssh *", "effect": "ask" },
+    { "action": "shell", "resource": "ssh *", "effect": "deny" },
 
     { "action": "edit", "resource": "*/orig/*", "effect": "deny" },
     { "action": "edit", "resource": "*/SCOPE.md", "effect": "deny" },

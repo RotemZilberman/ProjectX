@@ -4,5 +4,7 @@
 - **In scope:** <e.g., firmware analysis, emulation, live debugging, fuzzing of local copies>
 - **Decryption in scope?** [ ] yes, public methods only  [ ] no
 - **Out of scope:** vendor cloud/APIs/update servers, other users' devices, any network outside the lab
+- **Expires:** <YYYY-MM-DD or none>
+- **Hosted models may read target files:** [ ] yes  [ ] no
 - **Disclosure contact:** <security.txt / PSIRT / maintainer>
 - **Approved by / date:** <name, date>

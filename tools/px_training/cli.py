@@ -6,7 +6,7 @@ import sqlite3
 import subprocess
 import sys
 
-from . import backup, evidence, fixture, history, mcp, memory, models, pipeline, project, provenance, review, scope, store
+from . import audit_cli, backup, evidence, fixture, history, mcp, memory, models, pipeline, project, provenance, review, scope, screen, stages, store
 
 
 def parser():
@@ -22,6 +22,20 @@ def parser():
     run.add_argument("--lab-checks", choices=("off", "local", "free"), default="off",
                      help="Also check the synthetic fixtures locally or with hosted free models")
     run.add_argument("--stop-after", choices=project.STOPS, help="Save progress before continuing later")
+    full = commands.add_parser("pipeline", help="Run the agents that are needed, then review their evidence")
+    recon = commands.add_parser("recon", help="Run only the research agent")
+    emulate = commands.add_parser("emulate", help="Run only the emulation agent loop")
+    for item in (full, recon, emulate):
+        item.add_argument("project")
+        if item is not emulate:
+            item.add_argument("product", nargs="?", help="Defaults to the Target line in SCOPE.md")
+        if item is not recon:
+            item.add_argument("iterations", nargs="?", type=int, default=20)
+        item.add_argument("model", nargs="?", help="OpenCode free catalog model ID")
+    full.add_argument("--require", nargs="+", choices=project.REQUIREMENTS, default=[],
+                      help="Evidence needed in addition to the four notes")
+    secrets_check = commands.add_parser("screen", help="Look for secrets in files that Git tracks or would add")
+    secrets_check.add_argument("--staged", action="store_true", help="Check only the staged content")
     debug = commands.add_parser("debug", help="Check the bundled teaching CPU in Docker")
     mode = debug.add_mutually_exclusive_group()
     mode.add_argument("--static", action="store_true", help="Show source and instructions without execution")
@@ -76,6 +90,7 @@ def parser():
     past = commands.add_parser("history", help="Search completed reviews of one project in its current scope")
     past.add_argument("project")
     past.add_argument("query", nargs="?", default="")
+    past.add_argument("--as-of", help="RFC 3339 cutoff. Later reviews and decisions are hidden")
     fix = commands.add_parser("correct", help="Propose a correction to one input of a completed run")
     for name in ("project", "run", "subject", "text"):
         fix.add_argument(name)
@@ -98,6 +113,7 @@ def parser():
     lesson.add_argument("suggestion_id", type=int)
     lesson.add_argument("decision", choices=("accept", "reject"))
     commands.add_parser("opencode-check", help="Verify OpenCode roles and read-only MCP locally")
+    audit_cli.add(commands)
     commands.add_parser("mcp", help="Serve four read-only tools over stdio")
     return p
 
@@ -113,6 +129,32 @@ def main(argv=None):
         if args.action == "new":
             show(project.initialize(args.project))
             return 0
+        if args.action in audit_cli.ACTIONS:
+            result, code = audit_cli.run(args)
+            show(result)
+            return code
+        if args.action == "screen":
+            result = screen.repository(args.staged)
+            show(result)
+            return 1 if result["findings"] else 0
+        ledger = []
+        if args.action in ("pipeline", "recon", "emulate"):
+            if args.action == "pipeline" and not scope.workspace(store.ROOT, args.project).is_dir():
+                project.initialize(args.project)
+            session = stages.Session(args.project, getattr(args, "product", None), args.model)
+            if args.action == "recon":
+                return 0 if stages.recon(session) == "fresh" else 1
+            if args.action == "emulate":
+                stages.emulate(session, args.iterations)
+                return 1 if stages.findings(session.rows())[0] else 0
+            if not 1 <= args.iterations <= 999:
+                raise ValueError("Use 1 to 999 iterations")
+            stages.pipeline(session, args.iterations)
+            ledger = session.rows()
+            if any(row["outcome"] == "scope_changed" for row in ledger):
+                raise ValueError("SCOPE.md changed while an agent was running. Check it before continuing")
+            args.task, args.lab_checks = "Full pipeline review", "off"
+            args.require = [*project.DOCUMENT_TYPES, *args.require]
         if args.action == "records":
             result = project.records(args.project)
             show(result)
@@ -177,7 +219,7 @@ def main(argv=None):
                                        collected_at=args.collected_at))
                 return 0
             if args.action == "history":
-                show(history.search(db, args.project, args.query))
+                show(history.search(db, args.project, args.query, as_of=args.as_of))
                 return 0
             if args.action == "correct":
                 show(history.propose(db, args.project, args.run, args.subject, args.text, args.by))
@@ -224,8 +266,8 @@ def main(argv=None):
                        WHERE ? IS NULL OR json_extract(r.config,'$.project')=?
                        ORDER BY r.rowid DESC LIMIT 20""", (args.project, args.project))])
                 return 0
-            if args.action == "run":
-                config = project.configuration(args.project, args.task, args.lab_checks, args.require)
+            if args.action in ("run", "pipeline"):
+                config = project.configuration(args.project, args.task, args.lab_checks, args.require, ledger)
                 run = pipeline.create(db, config)
             elif args.action == "demo":
                 if args.no_inference:

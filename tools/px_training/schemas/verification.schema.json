@@ -1,0 +1,77 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "verification",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "level",
+  "outcome",
+  "build",
+  "boot",
+  "artefact",
+  "log",
+  "negative_control"
+ ],
+ "properties": {
+  "level": {
+   "enum": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ]
+  },
+  "outcome": {
+   "enum": [
+    "confirmed",
+    "not_reproduced",
+    "inconclusive",
+    "error"
+   ]
+  },
+  "build": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80
+  },
+  "boot": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120
+  },
+  "artefact": {
+   "enum": [
+    "breakpoint-log",
+    "sanitizer-report",
+    "crash-log",
+    "response-diff",
+    "race-rates",
+    "process-map"
+   ]
+  },
+  "log": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "negative_control": {
+   "enum": [
+    "clean",
+    "also_triggered",
+    "not_run"
+   ]
+  },
+  "patched_build": {
+   "enum": [
+    "clean",
+    "also_triggered",
+    "not_run"
+   ]
+  },
+  "note": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  }
+ }
+}

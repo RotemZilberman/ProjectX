@@ -1,0 +1,10 @@
+{"schema_version": 1, "network": "px-toylab", "containers": ["px-toylab"], "service": "px-toylab",
+ "endpoints": {"web": {"container": "px-toylab", "port": 8080, "protocol": "http", "exposure": "remote"},
+               "sip": {"container": "px-toylab", "port": 5060, "protocol": "udp", "exposure": "remote"}},
+ "identities": {"anonymous": null, "admin": "work/cred/admin.json"},
+ "states": ["clean", "fixed"], "patched_state": "fixed",
+ "shipped_root": "work/rootfs", "container_root": "/", "service_files": ["usr/bin/toyd"],
+ "baseline": [{"endpoint": "web", "identity": "anonymous", "path": "/"}, {"endpoint": "web", "identity": "anonymous", "path": "/copy?v=bob"}],
+ "components": [{"name": "web and SIP service", "kind": "shipped", "container": "px-toylab", "file": "usr/bin/toyd", "why": "Answers every request"},
+                {"name": "tool", "kind": "on-demand", "container": "px-toylab", "file": "usr/bin/toytool", "why": "Started by /tool"}],
+ "known_gaps": []}
